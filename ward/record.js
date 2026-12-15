@@ -11,7 +11,7 @@ function release(){
 }
 function completeReport(){
  const date=new Date();
- record={date:date.toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}),text:original,choice:selectedAnswer,marks:marks.slice(),file:'NurseStart_M01_'+date.getTime()+'.pdf'};
+ record={item:active,date:date.toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}),text:original,choice:selectedAnswer,marks:marks.slice(),file:'NurseStart_M'+active.id+'_'+date.getTime()+'.pdf'};
  el('recordBtn').hidden=false;
 }
 const tenure=el('tenure'),music=el('music');
@@ -101,8 +101,8 @@ function welcome(){
 }
 report.addEventListener('cancel',e=>{if(entry)e.preventDefault()})
 function showReport(){
- entry=false;report.classList.remove('start');el('brand').textContent='MISSION 01　·　午後的給藥時光';
- el('caption').textContent='第一關學習紀錄';el('welcome').hidden=true;el('exitPDF').hidden=false;el('makePDF').textContent='預覽 PDF';
+ entry=false;report.classList.remove('start');el('brand').textContent='MISSION '+record.item.id+' · '+record.item.title;
+ el('caption').textContent='第 '+record.item.id+' 關學習紀錄';el('welcome').hidden=true;el('exitPDF').hidden=false;el('makePDF').textContent='預覽 PDF';
  el('profile').hidden=false;el('output').hidden=true;el('errorPDF').textContent='';if(!report.open)report.showModal();
  report.scrollTop=0;fitForm();el('profile').requestSubmit()
 }
@@ -134,15 +134,15 @@ async function drawReport(){
  c.font=(bold?'bold ':'')+size+'px system-ui, sans-serif';c.fillStyle=color;c.fillText(s,x,t,max)}
  function pageStart(){
  sheet=document.createElement('canvas');sheet.width=1190;sheet.height=1684;c=sheet.getContext('2d');
- box(0,0,1190,1684,'white');box(0,0,1190,15,teal);text('NurseStart Lab',80,93,42,teal,true);text('MISSION  01     /     午後的給藥時光',650,90,26,slate,true);
- text('第一關學習紀錄',80,192,60,ink,true);text('完成時間（臺灣）  '+record.date,80,248,28,slate);
+ box(0,0,1190,1684,'white');box(0,0,1190,15,teal);text('NurseStart Lab',80,93,42,teal,true);text('MISSION '+record.item.id+'  /  '+record.item.title,650,90,26,slate,true,460);
+ text('第 '+record.item.id+' 關學習紀錄',80,192,60,ink,true);text('完成時間（臺灣）  '+record.date,80,248,28,slate);
  box(80,283,1030,120,'#edf7f5');
  const field=(x,k,v,w)=>{text(k,x,326,24,teal,true);text(v,x,374,32,ink,true,w)};
  field(106,'單位',el('unit').value.trim()||'未填寫',318);
  field(458,'員編',el('staff').value.trim()||'未填寫',290);
  field(792,'護理工作總年資',tenure.value,290);
  box(80,1578,1030,2,'#cfdfdd');text('個人學習紀錄　·　請確認收件人後再分享',80,1636,24,slate);
- text('M01   /   '+String(++page).padStart(2,'0'),942,1636,25,teal,true);y=473;
+ text('M'+record.item.id+'   /   '+String(++page).padStart(2,'0'),942,1636,25,teal,true);y=473;
  }
  function endPage(){
  const raw=sheet.toDataURL('image/jpeg',.94).split(',')[1];images.push(Uint8Array.from(atob(raw),s=>s.charCodeAt(0)));
@@ -156,9 +156,9 @@ async function drawReport(){
  for(let a of s.replace(/\n{3,}/g,'\n\n')){if(a==='\n'){line();continue}if(c.measureText(buf+a).width>942&&!'，。！？、；）」』'.includes(a))line();buf+=a}
  if(buf)line();y+=31
  }
- pageStart();head('01','看完影片，你觀察到什麼？');lines(record.text);
- head('02','畫面中的紅框代表什麼？');lines(record.choice);
- room(575);head('03','圈出本次醫囑的劑量');
+ pageStart();head('01',record.item.questions[0]);lines(record.text);
+ head('02',record.item.questions[1]);lines(record.choice);
+ if(record.item.id==="01"){room(575);head('03',record.item.questions[2]);
  const sets=record.marks.length>1?[record.marks[0],record.marks.at(-1)]:[record.marks[0]];
  sets.forEach((m,i)=>{
  const x=154+i*474;box(x,y-20,449,242,'#f1f5f6');text(sets.length===1?'本次圈選':i?'最後圈選':'首次圈選',x+12,y+15,25,slate,true);
@@ -167,8 +167,8 @@ async function drawReport(){
  c.strokeStyle='#d11125';c.lineWidth=6;c.beginPath();
  if(m.points.length<4||m.tap)c.ellipse(m.hit?151:m.x,m.hit?430:m.y,m.hit?96:45,35,0,0,Math.PI*2);else m.points.forEach(([px,py],k)=>k?c.lineTo(px,py):c.moveTo(px,py));c.stroke();c.restore()
  });
- y+=288;box(80,y-35,6,185,teal);text('案例回顧',112,y,31,teal,true);y+=54;
- lines('醫囑 2000 mg 需 2 支，影片只取 1 支。依院內 ISO 規範，非一劑量藥物請用紅筆圈出藥袋上的劑量。');
+ y+=288;}room(220);box(80,y-35,6,185,teal);text('案例回顧',112,y,31,teal,true);y+=54;
+ lines(record.item.feedback);
  endPage();return pdf(images)
 }
 el('profile').onsubmit=async e=>{
@@ -183,9 +183,9 @@ el('profile').onsubmit=async e=>{
  let supported=false;try{supported=!!(navigator.share&&navigator.canShare?.({files:[file]}))}catch{}
  save.href=link;save.download=file.name;save.removeAttribute('target');save.textContent=ios&&supported?'儲存到檔案':'下載 PDF';
  el('profile').hidden=true;el('output').hidden=false;report.scrollTop=0;
- status.textContent=ios?'選「儲存到檔案」後，在系統選單再點「儲存到檔案」。':'請在重整或重新進入第一關前儲存紀錄。';
+ status.textContent=ios?'選「儲存到檔案」後，在系統選單再點「儲存到檔案」。':'請在重整或開始下一次練習前儲存紀錄。';
  async function send(saving){
- try{await navigator.share({files:[file],title:'第一關學習紀錄'})}
+ try{await navigator.share({files:[file],title:'第 '+record.item.id+' 關學習紀錄'})}
  catch(err){status.textContent=err.name==='AbortError'?'已取消，可重新操作。':'若無法儲存，請在 Safari 開啟網站操作。';if(err.name!=='AbortError')fallback()}
  }
  function fallback(){
