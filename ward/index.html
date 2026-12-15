@@ -142,7 +142,7 @@ function focusOn(j){let v=$('view');v.scrollTo({left:map.offsetWidth*pos[j][0]/1
 function render(){$('next').onclick=()=>openTask(n%5);pose(n?1:0,n?1:0);$('replay').hidden=!n;map.querySelectorAll('button').forEach(b=>b.remove());pos.forEach(([x,y,w,c],j)=>{let a=document.createElement('button');a.style.cssText='--x:'+x+'%;--y:'+y+'%;--w:'+w+'%;--c:'+c;a.className=n===j?'active':'';a.innerHTML='<b><small>MISSION 0'+(j+1)+'</small>'+names[j]+'</b>'+(j<n?'<i>✓</i>':j===n&&j?'<i>▶</i>':'');a.ariaLabel=names[j]+(j<n?' 已完成':j===n?' 開始':' 未解鎖');a.onclick=()=>openTask(j);map.append(a)});$('note').textContent='互動試玩　'+n+' / 5 已完成';$('next').textContent=n===5?'回顧第一關':names[n]+'　▶'}
 function save(){try{localStorage.setItem(key,n)}catch{}}
 function finish(j){panel.close();if(j>0)changeTrack('garden.mp3');if(j===0){n=Math.max(1,n);save();travel();return}if(j<n)return;busy=true;n++;save();if(n<5){$('route').innerHTML='<path pathLength="1" d="'+paths[j]+'"/>';say('✓ '+names[j]+' 完成');setTimeout(()=>focusOn(n),450)}setTimeout(()=>{$('route').innerHTML='';render();busy=false;say(n===5?'五站全部完成！':'已解鎖　'+names[n])},n===5?0:1400)}
-async function openTask(j){if(busy)return;if(j<=n)stopMusic();if(j===0){$('toast').hidden=true;if(record&&doneSaved){busy=true;const retry={...attempt,id:crypto.randomUUID()};say('建立本次練習紀錄…');try{await api({...retry,action:'start'});attempt=retry;original=draft='';resetReport();doneSaved=false;watched=false;$('toast').hidden=true}catch{startMusic();return say('未能建立紀錄，請重新點選')}finally{busy=false}}return lesson(-1)}if(j>n)return say('請先完成第 '+(n+1)+' 關「'+names[n]+'」');$('toast').hidden=true;let data=[[],['第二站旁的設備是哪一種？','輸液幫浦','工作車','電腦'],['第三站門口的托盤上有幾個棕色藥瓶？','兩個','四個','三個'],['第四站的門框是什麼顏色？','藍色','粉紫色','綠色'],['第五站門旁放了什麼？','藥瓶','醫藥箱','電腦']][j];
+async function openTask(j){if(busy)return;if(j<=n)stopMusic();if(j===0){$('toast').hidden=true;if(record&&doneSaved){busy=true;const retry={...attempt,id:crypto.randomUUID()};say('建立本次練習紀錄…');try{await api({...retry,action:'start'});attempt=retry;original=draft='';resetReport();doneSaved=false;watched=false;$('toast').hidden=true}catch{startMusic();return say('未能建立紀錄，請重新點選')}finally{busy=false}}return lesson(-1)}if(j>n)return say('請先完成第 '+(n+1)+' 關「'+names[n]+'」');if(j===1)return case02Lesson();$('toast').hidden=true;let data=[[],[],['第三站門口的托盤上有幾個棕色藥瓶？','兩個','四個','三個'],['第四站的門框是什麼顏色？','藍色','粉紫色','綠色'],['第五站門旁放了什麼？','藥瓶','醫藥箱','電腦']][j];
 $('body').innerHTML='<small>MISSION 0'+(j+1)+'　·　觀察練習</small><h2>'+names[j]+'</h2><p>'+(j?data[0]:'點一下工作車檯面上的黑色條碼掃描器。')+'</p>'+(j?'':'<img id="scene" src="ward.webp" alt="護理師推車到床邊">')+'<div id="choices"></div><div role="status" id="feed"></div><button class="primary" hidden id="done">'+(j<n?'回到地圖':'完成任務，回到地圖')+'</button>';panel.showModal();let won=false;function check(ok){if(won)return;won=ok;$('feed').textContent=ok?'答對了！':j?'再看看門旁的線索，可以回地圖重看。':'再試一次，看看螢幕右下方的黑色底座。';$('done').hidden=!ok;if(ok)$('done').scrollIntoView({block:'nearest'})}
 if(!j)$('scene').onclick=e=>{let r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;check(x>.521&&x<.602&&y>.422&&y<.551)};else data.slice(1).forEach((v,k)=>{let b=document.createElement('button');b.className='choice';b.textContent=v;b.onclick=()=>check(k===[0,0,2,1,1][j]);$('choices').append(b)});$('done').onclick=()=>finish(j)}
 $('close').onclick=()=>{panel.close();startMusic()};$('next').onclick=()=>openTask(n%5);$('again').onclick=()=>{if(busy)return;$('body').innerHTML='<h2>從第一關重新開始？</h2><p>清除此員編在本機的進度，已送出的總表紀錄會保留。</p><button class="primary" id="reset">回到登入畫面</button>';panel.showModal();$('reset').onclick=()=>{n=0;resetReport();attempt=null;el('profile').reset();tenure.onchange();original=draft='';watched=false;save();render();focusOn(0);panel.close();welcome()}};render();
@@ -153,6 +153,26 @@ function startView(){
  $('next').onclick=()=>openTask(0)
 }
 startView();window.addEventListener('pageshow',()=>requestAnimationFrame(startView))
+
+// MISSION 02: video and observation preview. No completion or backend writes until validated.
+function case02Lesson(){
+ $('toast').hidden=true;panel.classList.add('lesson');if(!panel.open)panel.showModal();panel.scrollTop=0;
+ $('body').innerHTML='<small>MISSION 02　·　情境影片</small><h2>安靜的點滴聲</h2><video id="player" controls playsinline preload="metadata" src="case02-v1.mp4"></video><div class="actions"><button class="choice" id="play">▶ 有聲播放</button><button class="primary" id="quiz" disabled>看完影片後答題</button></div><p id="msg" role="status"></p>';
+ const v=$('player'),q=$('quiz'),p=$('play'),msg=$('msg');
+ p.onclick=()=>{if(v.paused){v.muted=false;v.volume=1;v.play().catch(()=>{msg.textContent='請點影片內的播放鍵；若仍無法播放，請確認影片已上傳。'})}else v.pause()};
+ v.onplay=()=>{p.textContent='暫停';msg.textContent=''};
+ v.onpause=()=>{p.textContent='▶ 有聲播放'};
+ v.onerror=()=>{msg.textContent='影片暫時無法載入，請確認 case02-v1.mp4 已提交至 GitHub 的 main / ward 資料夾，再重新整理。'};
+ v.onended=()=>{q.disabled=false;q.textContent='開始答題 →';msg.textContent='影片已播放完畢。';q.scrollIntoView({block:'nearest'})};
+ q.onclick=()=>{
+  if(q.disabled)return;
+  $('body').innerHTML='<small>MISSION 02　·　觀察練習（試作）</small><h2>看完這段影片，你觀察到什麼？</h2><p>請用自己的話描述你觀察到的情況及判斷理由。</p><textarea id="response" rows="5" maxlength="1200" placeholder="寫下你的觀察……" aria-label="我的觀察與判斷"></textarea><p id="info" role="status">此題目前為試作，不會送出資料、不計分，亦不會解鎖下一關。請勿輸入個資。</p><div class="actions"><button id="prev">重看影片</button><button id="submitText" class="primary">確認作答</button></div>';
+  $('prev').onclick=case02Lesson;
+  $('submitText').onclick=()=>{if(!$('response').value.trim()){$('info').textContent='請先寫下你的觀察。';$('response').focus();return}$('response').readOnly=true;$('submitText').disabled=true;$('info').textContent='已完成本次觀察練習（未儲存）。後續醫囑核對與擬真幫浦操作題尚在製作，本次不計分、不解鎖下一關。'};
+  panel.scrollTop=0;
+ };
+}
+
 let step=-1,watched=false;
 panel.addEventListener('close',()=>{$('player')?.pause();panel.classList.remove('lesson')})
 function lesson(t){
