@@ -1,0 +1,193 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>NurseStart Lab · 病房任務</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff5e8;color:#302545;font:16px system-ui,sans-serif}button{cursor:pointer;color:inherit;font:inherit;font-weight:700;border:0;background:transparent;touch-action:manipulation}button:focus-visible{outline:3px solid #3bf}main{height:100dvh;display:flex;flex-direction:column;justify-content:center}#view{overflow:auto;scrollbar-width:none}#map{position:relative;aspect-ratio:1672/941;width:min(100vw,calc((100dvh - 76px)*1.777));margin:auto;background:url(empty-ward.webp) center/100% 100%;container-type:inline-size}#map button{position:absolute;transform:translateX(-50%);padding:0;top:var(--y);left:var(--x);width:var(--w);height:25%;display:flex;align-items:center;flex-direction:column}#map button:first-of-type{height:43%}
+b{display:grid;place-content:center;color:#332546;background:linear-gradient(#fff7e9,var(--c));box-shadow:inset 0 2px 3px #fff9,0 .18em .22em #68310861;border-radius:4em;font-size:1.35cqw;line-height:1.2;width:100%;height:4.45cqw;transition:.3s}
+b small{font:800 .85cqw system-ui;letter-spacing:.13em}button:first-of-type b{font-size:2cqw;height:6.1cqw}#map button:hover b{scale:1.05}#map button.active b,.primary{background:linear-gradient(#148c84,#00635d);color:white}i{font:900 2cqw system-ui;position:absolute;top:5.6cqw;display:grid;place-content:center;border-radius:100%;background:#08746c;color:white;width:4.5cqw;height:4.5cqw;box-shadow:0 0 0 .25cqw #ffefd3,0 .4cqw 1cqw #54260866}button.active i{animation:pulse 1.5s infinite alternate}button:first-of-type i{top:1cqw;right:-1cqw}@keyframes pulse{to{box-shadow:0 0 0 .6cqw #ffefd38c,0 0 2cqw gold}}
+footer{display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 8px;min-height:72px}footer button,.primary,.choice{padding:12px 20px;border-radius:25px}#again{background:#f4e5d4}#note{font-size:14px;font-weight:600}dialog{border:0;background:#fffbf4;color:inherit;border-radius:24px;padding:20px;width:min(620px,94vw);max-height:94dvh;text-align:center}dialog::backdrop{background:#21152cab;backdrop-filter:blur(5px)}h2{margin:10px 0}#close{float:right;font-size:24px}#scene{display:block;width:100%;border-radius:16px;cursor:crosshair}#feed{font-weight:700;color:#00635d;margin:12px auto}#choices{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.choice{background:#f2e6d4}#toast{position:fixed;top:6%;left:50%;transform:translateX(-50%);background:#292034ed;color:white;padding:14px 20px;border-radius:30px;width:max-content;max-width:94vw;text-align:center;pointer-events:none}svg{position:absolute;width:100%;height:100%;pointer-events:none}path{stroke:#fff1a6;stroke-width:10;fill:none;stroke-linecap:round;filter:drop-shadow(0 0 6px orange);stroke-dasharray:1;animation:go 1.25s ease-out both}@keyframes go{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}#mobile{display:none}
+@media(orientation:portrait){#map{width:max(100%,min(215vw,calc((100dvh - 165px)*1.777)))}#mobile{display:block;text-align:center;font-weight:700;padding:12px}footer{flex-wrap:wrap;gap:8px}#note{width:100%;text-align:center}footer button{font-size:14px;padding:12px 14px}}
+@media(max-height:500px){#map{width:min(100vw,calc((100dvh - 48px)*1.777))}footer{min-height:48px;padding:3px;font-size:13px}footer button{padding:8px 12px}}
+dialog.lesson{width:min(850px,96vw);padding:18px;max-height:96dvh}.lesson h2{font-size:clamp(18px,3vw,24px);margin:8px auto 14px}.lesson small{color:#07746f;font-weight:bold;letter-spacing:1px}video,.order{display:block;width:100%;max-height:56dvh;object-fit:contain;border-radius:12px;background:#061f2a}.order{max-height:30dvh;background:none}.actions,#answers{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px 0}.actions button,#answers button{padding:12px 16px}.actions button:disabled{background:#e5e4df;color:#585866}#msg,.tip{font-size:14px;color:#555268}#paper{position:relative;width:min(100%,40dvh,370px);margin:8px auto}#paper img{display:block;width:100%;border-radius:9px}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}#feed{line-height:1.5}#close{position:sticky;top:0;background:#fffaf1;border-radius:50%;z-index:3}
+@media(max-width:550px){.actions button,#answers button{font-size:15px;padding:12px}#answers button{width:100%}}
+@media(max-height:500px){dialog.lesson{padding:8px 14px}.lesson h2{font-size:16px;margin:3px}.lesson small{display:none}#paper{width:42dvh}.actions,#answers{margin:6px 0}.actions button,#answers button{padding:8px 12px}}
+
+#stage{pointer-events:none;touch-action:auto}
+#map.travel button:nth-of-type(2) i{display:none}
+#map button:nth-of-type(2).active i{top:4.9cqw;right:-1cqw;width:3cqw;height:3cqw;font-size:1.5cqw}
+#response{resize:vertical;box-sizing:border-box;width:100%;border:1px solid #86ada4;background:#fff;border-radius:12px;padding:14px;line-height:1.6;font:17px system-ui;color:#252140}
+#response:focus{outline:2px solid #04796f}#info{font-size:14px;margin-top:8px;color:#655746}#review{font-weight:400;white-space:pre-wrap;text-align:left;background:#f6ecdf;border-radius:12px;padding:12px;overflow-wrap:anywhere;max-height:25dvh;overflow:auto}
+footer{gap:6px;flex-wrap:wrap}footer button{padding:10px 12px}#replay{color:#00635d}
+@media(max-width:600px){footer button{padding:8px 7px;font-size:13px}}
+#report{width:min(760px,95vw);color:#19334b}#report small{color:#006960;font-weight:700}#exitPDF{position:sticky;top:0;float:right;font-size:25px;background:white;border-radius:20px;z-index:2}#report p{font-size:14px;color:#425d69;line-height:1.65}#report .actions{position:sticky;top:0;background:#fffbf4;padding:5px 0}#savePDF{border-radius:24px;text-decoration:none;font-weight:bold}#pages img{width:100%;border:1px solid #d7e6e3;margin-bottom:10px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:left}.fields label{font-weight:bold;min-width:0}.fields input{display:block;width:100%;border:1px solid #9ebfbd;border-radius:10px;background:white;margin-top:7px;font:16px system-ui;padding:12px}#recordBtn{color:#006960}#msg:empty{display:none}
+@media(max-width:600px){footer{font-size:13px;gap:3px}footer button{font-size:12px;padding:9px 5px}#report .actions>*{padding:10px;font-size:14px}}
+#report.start{width:min(430px,94vw);padding:24px 26px;background:linear-gradient(155deg,#fffef9,#fff6e9)}
+#report.start::backdrop{background:#35231755;backdrop-filter:blur(3px)}
+#report.start small{font-size:19px;letter-spacing:.02em}
+#profile{max-width:435px;margin:auto}
+.fields{grid-template-columns:1fr;gap:14px}
+.fields select{width:100%;border:1px solid #9ebfbd;border-radius:10px;display:block;background:white;padding:12px 9px;font:16px system-ui;color:#19334b;margin-top:6px}
+#makePDF{width:100%;margin-top:8px}
+#group:empty,#errorPDF:empty{display:none}
+#profile input,#profile select{scroll-margin-block:70px}
+.sound{border-radius:24px;color:#075e5c;background:#fff9eefa;font-size:14px;padding:9px 14px;box-shadow:0 1px 7px #5d341124}
+body>.sound{position:fixed;top:max(6px,env(safe-area-inset-top));right:10px;z-index:1}
+#welcome .sound{background:#e0f3ed}
+#report.start h2{font-size:22px}
+#close,#exitPDF{float:none;position:absolute;top:8px;right:9px;width:36px;height:36px;padding:0}
+.lesson small{display:block;padding-inline:24px}
+.lesson h2{text-wrap:balance;line-break:strict;line-height:1.45;clear:both}
+.lesson h2 span{white-space:nowrap;display:inline-block}
+#feed .compare{display:flex;justify-content:space-around;background:#e8f4f1;margin:10px auto;border-radius:12px;max-width:460px;padding:10px 4px}
+.compare span{font-size:14px;font-weight:500;color:#41555c}
+.compare strong{display:block;font-size:21px;color:#16374a}
+#feed .rule{font-weight:600;font-size:16px;color:#253849;margin:9px auto;line-height:1.65;text-wrap:balance}
+.rule em{color:#ba192a;font-style:normal}
+#feed details{font-weight:400;color:#34475b;text-align:left;margin:10px auto;max-width:450px}
+#feed summary{cursor:pointer;font-weight:600;text-align:center}
+#feed details p{white-space:pre-wrap;overflow-wrap:anywhere}
+#paper.solved{width:min(100%,330px);aspect-ratio:744/310;overflow:hidden}
+#paper.solved img,#paper.solved canvas{position:absolute;top:-64%;height:auto;width:100%;left:0}
+#paper.solved canvas{pointer-events:none}
+@media(orientation:portrait){#mobile{font-size:13px;text-align:left;padding:14px 8px}body>.sound{font-size:12px;right:5px;padding:8px}}
+@media(max-width:550px){dialog.lesson{padding:16px 14px}.lesson h2{font-size:clamp(16px,4.7vw,19px)}.lesson small{font-size:13px}.lesson .actions button{padding:10px 13px}#go{min-height:44px}.lesson .actions{gap:5px}.lesson #feed{margin:8px auto}.lesson .order{max-height:26dvh}#report{padding:16px}#report .actions{top:-1px}#report .actions>*{font-size:13px;padding:9px}}
+@media(max-height:510px){.lesson h2{font-size:16px}.lesson small{display:none}#report.start{padding:12px 24px}#report.start h2{display:none}#paper.solved{width:230px}body>.sound{top:3px;right:3px;font-size:12px}}
+#feed:empty{display:none}
+</style>
+<main><div id="mobile">病房任務　·　左右滑動探索地圖</div><div id="view"><div id="map"><canvas id="stage" aria-hidden="true" width="1672" height="941"></canvas><svg viewBox="0 0 1672 941" id="route"></svg></div></div>
+<footer><span id="note"></span><button id="next" class="primary"></button><button hidden id="recordBtn">學習紀錄</button><button hidden id="replay">重播通關</button><button id="inspectMap">單位進度</button><button id="again">換人試玩</button></footer></main>
+<dialog id="panel"><button id="close" aria-label="關閉">×</button><div id="body"></div></dialog><div id="toast" role="status" hidden></div>
+<audio id="music" autoplay src="garden.mp3" preload="auto" loop></audio>
+<button class="sound" aria-label="切換首頁音樂">♫ 關閉音樂</button>
+<dialog id="report" aria-labelledby="caption">
+<button id="exitPDF" aria-label="關閉學習紀錄">×</button>
+<small id="brand">NurseStart Lab</small><h2 id="caption">開始學習</h2>
+<div id="arrival" hidden><button type="button" class="primary" id="enterLab">進入病房任務　→</button><p><button type="button" id="silentEntry" style="background:transparent;font-size:14px;color:#486065">靜音進入</button></p></div>
+<form id="profile" autocomplete="off">
+<div id="welcome"><button type="button" id="inspect">護理長查詢</button><button type="button" class="sound">♫ 關閉音樂</button></div>
+<p id="privacy">第一關試玩 · 僅填虛擬資料<br>開始後，進度與作答會寫入私人 Google 試算表。請勿輸入病人或真實人員資料。</p>
+<div class="fields">
+<label>單位<select id="unit" required><option>示範A</option><option>示範B</option></select></label>
+<label>員編<input id="staff" maxlength="20" required pattern=".*\S.*" placeholder="例如 TEST01" autocorrect="off" spellcheck="false"></label>
+<label>護理工作總年資<select id="tenure" required><option value="">請選擇年資</option></select></label></div>
+<p id="group" aria-live="polite"></p>
+<button class="primary" id="makePDF">進入病房地圖　→</button></form>
+<div id="output" hidden><div class="actions"><button hidden id="editPDF">修改資料</button><a id="savePDF" class="primary" target="_blank" rel="noopener">下載 PDF</a><button id="sendPDF" class="choice">分享 PDF</button></div>
+<p id="statusPDF" role="status"></p><div id="pages"></div></div>
+<p id="errorPDF" role="alert"></p></dialog>
+<style>#audit{width:min(420px,94vw);padding:24px}#audit input,#audit select{font:inherit;width:100%;padding:12px;margin:6px 0 14px;border:1px solid #95b5ad;border-radius:12px}#inspect,#inspectMap{color:#07665d;text-decoration:underline;font-size:14px}#audit label{display:block;text-align:left;font-weight:600}#notice{color:#075d56}#list{text-align:left}.person{padding:13px 0;border-top:1px solid #d8ded9}.person small{display:block;margin-top:5px}#privacy{font-size:14px;line-height:1.55}footer{flex-wrap:wrap}</style>
+<dialog id="audit"><small>NurseStart Lab</small><h2>單位學習進度</h2><form id="query"><label>單位<select id="lookup" required><option>示範A</option><option>示範B</option></select></label><label>護理長鑰匙<input type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{12}" required id="pin" placeholder="12 位數字"></label><button class="primary" id="find">查詢進度</button><button type="button" id="back">返回</button></form><p id="notice" role="status"></p><div id="list"></div></dialog>
+<script src="record.js?v=14"></script><script src="learn.js"></script>
+<script>
+const $=x=>document.getElementById(x),map=$('map'),panel=$('panel'),names=['午後的給藥時光','安靜的點滴聲','備藥室尋蹤','護理站來訊','守護行動'],pos=[[32,54.8,22,'#74dbce'],[75.7,45,13.5,'#ffb263'],[54,29.5,13,'#96cfff'],[32.8,12.6,13,'#edaae5'],[73.7,2.4,14,'#ffd35d']],paths=['M787 684 Q1190 592 1210 555','M1140 580 Q1040 500 930 442','M845 464 Q366 432 543 296','M637 300 Q753 246 1008 216 T1160 167'];
+let key='demo',n=0,busy=false,timer;
+function say(s){clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=s;timer=setTimeout(()=>$('toast').hidden=true,2250)}
+const parts={interior:new Path2D("M166 195L219 155L415 150L440 166H495V438H166Z"),rear:new Path2D("M244 309L274 318L267 353L233 395L237 402Q244 422 226 420Q216 420 200 394Q198 386 214 379L240 352Z"),front:new Path2D("M232 312L279 314L286 367L295 400L311 405Q323 417 305 423L271 423L267 403L256 361Z"),nurse:new Path2D("M225 216C215 171 258 154 293 171Q313 177 307 200Q316 238 280 244L293 264L316 277L332 279L333 290L319 300L302 302L286 299L288 323Q258 332 229 313L244 281L250 253L261 245L239 249C209 262 202 223 225 216Z"),trolley:new Path2D("M305 299L336 285L324 277L324 265L328 264L328 248L337 246L337 204Q337 177 370 160Q399 141 407 153Q409 164 372 169Q370 168 370 165Q343 180 344 205L344 246L348 246L348 234L365 219L361 215L370 214L367 197L426 184L436 236L378 251L373 224L354 237L354 254L414 244L415 254Q438 247 436 267L467 279L466 293L484 296L483 326L464 329L464 339Q501 333 485 361L479 380L464 382L462 390C486 400 469 419 451 408L450 396L403 412C416 435 376 440 382 413L352 404C355 429 317 422 332 397L321 393L323 358L324 303L346 297L344 291L305 305Z M357 244L361 252L382 248L371 229Z"),entry:new Path2D("M1146 634V530Q1146 495 1190 494Q1256 483 1333 494Q1377 495 1377 530V634Z")};
+const art=new Image(),bay=new Image(),ctx=$('stage').getContext('2d');
+let state=[0,0];
+art.onload=bay.onload=()=>pose(...state);
+art.src='map.png';bay.src='ward.webp';
+function pose(t,opening){
+ state=[t,opening];
+ if(!art.naturalWidth)return;
+ const c=ctx;
+ c.clearRect(0,0,1672,941);
+ c.save();
+ // Clip the moving layers to the inner edge of the foreground arch.
+ c.beginPath();c.moveTo(0,0);c.lineTo(641,0);c.lineTo(641,600);
+ c.bezierCurveTo(764,600,833,654,833,729);
+ c.lineTo(833,900);c.lineTo(0,900);c.closePath();c.clip();
+ c.translate(200+t*462,470-t*8);
+ const beat=Math.sin(10*Math.PI*t),lift=Math.sin(5*Math.PI*t)**2;
+ function layer(part,x,y,degrees){
+ c.save();c.translate(x,y);c.rotate(degrees*Math.PI/180);c.translate(-x,-y);
+ c.clip(parts[part],'evenodd');c.drawImage(art,200,470,620,470,0,0,620,470);c.restore()
+ }
+ for(const [x,y,w,h] of [[383,415,106,12],[266,421,64,5]]){
+ c.beginPath();c.ellipse(x,y,w,h,0,0,2*Math.PI);c.fillStyle='#55210834';c.fill()
+ }
+ layer('rear',260,319,-20*lift-12*beat);layer('front',260,319,8*lift+12*beat);
+ layer('trolley',0,0,0);layer('nurse',315,290,.9*Math.sin(t*10*Math.PI));c.restore();
+ if(opening>0&&bay.naturalWidth){
+ c.save();c.clip(parts.entry);c.drawImage(bay,734,410,646,363);
+ c.drawImage(art,1145,483,117,152,1145-117*opening,483,117,152);
+ c.drawImage(art,1262,483,117,152,1262+117*opening,483,117,152);
+ c.restore()
+ }
+}
+function travel(){
+ if(busy)return;busy=true;changeTrack('walk.mp3');focusOn(0);map.classList.add('travel');pose(0,0);
+ const begin=performance.now(),ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+ const short=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let shifted=false;
+ function frame(now){
+ let ms=short?5300:now-begin;
+ const u=Math.max(0,Math.min(1,(ms-280)/2750));
+ pose(u*.67+.33*ease(u),ease((ms-3650)/980));
+ if(ms>3020&&!shifted){focusOn(1);shifted=true}
+ if(ms<4800)requestAnimationFrame(frame);
+ else{map.classList.remove('travel');render();busy=false;say('第二關已開啟　·　安靜的點滴聲')}
+ }
+ requestAnimationFrame(frame)
+}
+$('replay').onclick=travel;
+let original='',draft='';
+function observation(body,heading){
+ body.innerHTML=heading+'<h2><span>看完這段影片，</span><span>你觀察到什麼？</span></h2><p>請用自己的話寫下你的判斷與理由。</p><textarea id="response" aria-label="我的觀察與判斷" rows="5" maxlength="1200" placeholder="寫下你的觀察……"></textarea><div id="info" aria-live="polite"></div><div class="actions"><button id="prev">重看影片</button><button id="submitText" class="primary">確認作答，下一題</button></div>';
+ let entry=$('response');entry.value=original||draft;entry.readOnly=!!original;
+ $('info').textContent=original?'這是你第一次提交的回答，會保留於本次練習紀錄。':'送出後會保留第一次回答，供本次練習回顧。請勿填寫個資。';
+ entry.oninput=()=>{draft=entry.value};$('prev').onclick=()=>lesson(-1);
+ $('submitText').onclick=()=>{if(!entry.value.trim()){$('info').textContent='請先寫下你的觀察。';entry.focus();return}original=entry.value.trim();lesson(1)}
+}
+
+function focusOn(j){let v=$('view');v.scrollTo({left:map.offsetWidth*pos[j][0]/100-v.clientWidth/2,behavior:'smooth'})}
+function render(){$('next').onclick=()=>openTask(n%5);pose(n?1:0,n?1:0);$('replay').hidden=!n;map.querySelectorAll('button').forEach(b=>b.remove());pos.forEach(([x,y,w,c],j)=>{let a=document.createElement('button');a.style.cssText='--x:'+x+'%;--y:'+y+'%;--w:'+w+'%;--c:'+c;a.className=n===j?'active':'';a.innerHTML='<b><small>MISSION 0'+(j+1)+'</small>'+names[j]+'</b>'+(j<n?'<i>✓</i>':j===n&&j?'<i>▶</i>':'');a.ariaLabel=names[j]+(j<n?' 已完成':j===n?' 開始':' 未解鎖');a.onclick=()=>openTask(j);map.append(a)});$('note').textContent='互動試玩　'+n+' / 5 已完成';$('next').textContent=n===5?'回顧第一關':names[n]+'　▶'}
+function save(){try{localStorage.setItem(key,n)}catch{}}
+function finish(j){panel.close();if(j>0)changeTrack('garden.mp3');if(j===0){n=Math.max(1,n);save();travel();return}if(j<n)return;busy=true;n++;save();if(n<5){$('route').innerHTML='<path pathLength="1" d="'+paths[j]+'"/>';say('✓ '+names[j]+' 完成');setTimeout(()=>focusOn(n),450)}setTimeout(()=>{$('route').innerHTML='';render();busy=false;say(n===5?'五站全部完成！':'已解鎖　'+names[n])},n===5?0:1400)}
+async function openTask(j){if(busy)return;if(j<=n)stopMusic();if(j===0){$('toast').hidden=true;if(record&&doneSaved){busy=true;const retry={...attempt,id:crypto.randomUUID()};say('建立本次練習紀錄…');try{await api({...retry,action:'start'});attempt=retry;original=draft='';resetReport();doneSaved=false;watched=false;$('toast').hidden=true}catch{startMusic();return say('未能建立紀錄，請重新點選')}finally{busy=false}}return lesson(-1)}if(j>n)return say('請先完成第 '+(n+1)+' 關「'+names[n]+'」');$('toast').hidden=true;let data=[[],['第二站旁的設備是哪一種？','輸液幫浦','工作車','電腦'],['第三站門口的托盤上有幾個棕色藥瓶？','兩個','四個','三個'],['第四站的門框是什麼顏色？','藍色','粉紫色','綠色'],['第五站門旁放了什麼？','藥瓶','醫藥箱','電腦']][j];
+$('body').innerHTML='<small>MISSION 0'+(j+1)+'　·　觀察練習</small><h2>'+names[j]+'</h2><p>'+(j?data[0]:'點一下工作車檯面上的黑色條碼掃描器。')+'</p>'+(j?'':'<img id="scene" src="ward.webp" alt="護理師推車到床邊">')+'<div id="choices"></div><div role="status" id="feed"></div><button class="primary" hidden id="done">'+(j<n?'回到地圖':'完成任務，回到地圖')+'</button>';panel.showModal();let won=false;function check(ok){if(won)return;won=ok;$('feed').textContent=ok?'答對了！':j?'再看看門旁的線索，可以回地圖重看。':'再試一次，看看螢幕右下方的黑色底座。';$('done').hidden=!ok;if(ok)$('done').scrollIntoView({block:'nearest'})}
+if(!j)$('scene').onclick=e=>{let r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;check(x>.521&&x<.602&&y>.422&&y<.551)};else data.slice(1).forEach((v,k)=>{let b=document.createElement('button');b.className='choice';b.textContent=v;b.onclick=()=>check(k===[0,0,2,1,1][j]);$('choices').append(b)});$('done').onclick=()=>finish(j)}
+$('close').onclick=()=>{panel.close();startMusic()};$('next').onclick=()=>openTask(n%5);$('again').onclick=()=>{if(busy)return;$('body').innerHTML='<h2>從第一關重新開始？</h2><p>清除此員編在本機的進度，已送出的總表紀錄會保留。</p><button class="primary" id="reset">回到登入畫面</button>';panel.showModal();$('reset').onclick=()=>{n=0;resetReport();attempt=null;el('profile').reset();tenure.onchange();original=draft='';watched=false;save();render();focusOn(0);panel.close();welcome()}};render();
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+function startView(){
+ const v=$('view');v.scrollLeft=Math.max(0,map.offsetWidth*pos[0][0]/100-v.clientWidth/2);
+ $('next').textContent=(n?'回顧第一關':names[0])+'　▶';
+ $('next').onclick=()=>openTask(0)
+}
+startView();window.addEventListener('pageshow',()=>requestAnimationFrame(startView))
+let step=-1,watched=false;
+panel.addEventListener('close',()=>{$('player')?.pause();panel.classList.remove('lesson')})
+function lesson(t){
+ step=t;panel.classList.add('lesson');if(!panel.open)panel.showModal();
+ const heading='<small>MISSION 01　·　'+(t<0?'情境影片':('第 '+(t+1)+' / 3 題'))+'</small>';
+ let body=$('body');panel.scrollTop=0;
+ if(t<0){
+ body.innerHTML=heading+'<h2>午後的給藥時光</h2><video id="player" controls playsinline preload="metadata" poster="intro-v5.jpg" src="case01-v6.mp4"></video><div class="actions"><button class="choice" id="play">▶ 有聲播放</button><button id="quiz" class="primary" '+(watched?'':'disabled')+'>'+(watched?'開始答題':'看完影片後答題')+'</button></div><div id="msg" role="status"></div>';
+ let v=$('player'),q=$('quiz');function play(){v.muted=false;v.volume=1;v.play().catch(()=>{$('msg').textContent='請點影片內的播放鍵，並確認裝置音量。'})}
+ $('play').onclick=()=>v.paused?play():v.pause();v.onplay=()=>$('play').textContent='暫停';v.onpause=()=>$('play').textContent='▶ 有聲播放';v.onerror=()=>$('msg').textContent='影片載入失敗，請重新整理後再試。';
+ v.onended=()=>{watched=true;q.disabled=false;q.textContent='開始答題 →';$('msg').textContent='影片已播放完畢，接著完成三題練習。';q.scrollIntoView({block:'nearest'})};q.onclick=()=>{if(watched)lesson(0)};return}
+ if(t===0)return observation(body,heading);
+ const qs=['影片中的備藥過程，哪裡出了問題？','<span>畫面中的紅框</span><span>代表什麼？</span>','<span>請在藥袋上圈出</span><span>本次醫囑劑量</span>'];
+ const choices=[[],['常規','不確定','非一劑量']];
+ const hints=['回想第 28–35 秒，對照畫面要求的支數和治療盤上的支數。','看看紅框內的「2 支」，再選一次。','找找「用法用量」欄位的劑量，請避開藥名旁的每瓶規格。'];
+ const good=['畫面標示 2 支，治療盤上卻只有 1 支。','','找到了！本次醫囑為 2000 mg，藥名旁的 1000 mg/vial 是每瓶規格。'];
+ body.innerHTML=heading+'<h2>'+qs[t]+'</h2>'+(t===1?'<img class="order" src="order-v5.jpg" alt="教案中紅框標示的給藥畫面">':t===2?'<div class="tip">用手指或滑鼠畫圈，也可以直接點選數字。</div><div id="paper"><img src="bag.jpg" alt="影片中的教學模擬藥袋"><canvas width="744" height="896" id="pen"></canvas></div>':'')+'<div id="answers"></div><div id="feed" role="status"></div><div class="actions"><button id="prev">'+(t?'上一步':'重看影片')+'</button><button class="primary" hidden id="go">'+(t===2?'完成任務，回到地圖':'下一題 →')+'</button></div>';
+ let ok=false;function answer(right){if(ok)return;ok=right;$('feed').textContent=right?good[t]:hints[t];$('go').hidden=!ok;$('feed').style.color=right?'#066d61':'#91431b';if(ok&&t===2){
+ completeReport();doneSaved=false;let rec=document.createElement('button');rec.className='choice';rec.textContent='預覽學習紀錄 PDF';rec.onclick=showReport;$('go').before(rec);
+ $('paper').classList.add('solved');$('body').querySelector('.tip').hidden=true;
+ $('feed').innerHTML='<div class="compare"><span>每瓶規格<strong>1000 mg</strong></span><span>醫囑需用<strong>2 支</strong></span><span>影片取用<strong>1 支</strong></span></div><p class="rule">依院內 ISO 規範，非一劑量藥物<br>請用<em>紅筆圈出藥袋上的劑量</em>。</p>';
+
+ rec.textContent='學習紀錄 PDF';$('go').textContent='完成任務';syncResult();
+ }if(ok)panel.scrollTop=t===2?0:panel.scrollHeight}
+ $('prev').onclick=()=>lesson(t-1);$('go').onclick=()=>{if(ok)t===2?finish(0):lesson(t+1)}
+ if(t<2){choices[t].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.className='choice';b.onclick=()=>{if(ok)return;selectedAnswer=s;for(let a of $('answers').children)a.style.background='';const correct=s==='非一劑量';b.style.background=correct?'#abebd9':'#ffd7b5';answer(correct)};$('answers').append(b)});return}
+ let c=$('pen'),ctx=c.getContext('2d'),pts=[];function xy(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*744/r.width,(e.clientY-r.top)*896/r.height]}
+ ctx.lineWidth=6;ctx.lineCap='round';ctx.strokeStyle='#d11125';
+ c.onpointerdown=e=>{if(ok)return;c.setPointerCapture(e.pointerId);pts=[xy(e)];ctx.clearRect(0,0,744,896);ctx.beginPath();ctx.moveTo(...pts[0])};
+ c.onpointermove=e=>{if(ok||!pts.length)return;pts.push(xy(e));ctx.lineTo(...pts.at(-1));ctx.stroke()};
+ c.onpointercancel=()=>pts=[];
+ c.onpointerup=e=>{if(ok||!pts.length)return;pts.push(xy(e));let xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),l=Math.min(...xs),r=Math.max(...xs),a=Math.min(...ys),b=Math.max(...ys),x=(l+r)/2,y=(a+b)/2;
+ let hit=r-l<55&&b-a<55?x>53&&x<253&&y>394&&y<469:l<149&&r>153&&a<430&&b>430&&r-l<395&&b-a<217&&Math.abs(y-430)<62&&Math.abs(x-151)<96;
+ marks.push({x,y,hit,tap:r-l<55&&b-a<55,points:pts.slice()});
+ if(hit||pts.length<4){ctx.clearRect(0,0,744,896);ctx.strokeStyle='#d11125';ctx.beginPath();ctx.ellipse(hit?151:x,hit?430:y,hit?96:33,hit?34:23,0,0,Math.PI*2);ctx.stroke()}pts=[];answer(hit)}
+}
+welcome();
+</script></html>
