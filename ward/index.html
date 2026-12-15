@@ -157,12 +157,12 @@ startView();window.addEventListener('pageshow',()=>requestAnimationFrame(startVi
 // MISSION 02: video and observation preview. No completion or backend writes until validated.
 function case02Lesson(){
  $('toast').hidden=true;panel.classList.add('lesson');if(!panel.open)panel.showModal();panel.scrollTop=0;
- $('body').innerHTML='<small>MISSION 02　·　情境影片</small><h2>安靜的點滴聲</h2><video id="player" controls playsinline preload="metadata" src="case02-v1.mp4"></video><div class="actions"><button class="choice" id="play">▶ 有聲播放</button><button class="primary" id="quiz" disabled>看完影片後答題</button></div><p id="msg" role="status"></p>';
+ $('body').innerHTML='<small>MISSION 02　·　情境影片</small><h2>安靜的點滴聲</h2><video id="player" controls playsinline preload="metadata" src="case02-v2.mp4"></video><div class="actions"><button class="choice" id="play">▶ 有聲播放</button><button class="primary" id="quiz" disabled>看完影片後答題</button></div><p id="msg" role="status"></p>';
  const v=$('player'),q=$('quiz'),p=$('play'),msg=$('msg');
  p.onclick=()=>{if(v.paused){v.muted=false;v.volume=1;v.play().catch(()=>{msg.textContent='請點影片內的播放鍵；若仍無法播放，請確認影片已上傳。'})}else v.pause()};
  v.onplay=()=>{p.textContent='暫停';msg.textContent=''};
  v.onpause=()=>{p.textContent='▶ 有聲播放'};
- v.onerror=()=>{msg.textContent='影片暫時無法載入，請確認 case02-v1.mp4 已提交至 GitHub 的 main / ward 資料夾，再重新整理。'};
+ v.onerror=()=>{msg.textContent='影片暫時無法載入，請確認 case02-v2.mp4 已提交至 GitHub 的 main / ward 資料夾，再重新整理。'};
  v.onended=()=>{q.disabled=false;q.textContent='開始答題 →';msg.textContent='影片已播放完畢。';q.scrollIntoView({block:'nearest'})};
  q.onclick=()=>{
   if(q.disabled)return;
