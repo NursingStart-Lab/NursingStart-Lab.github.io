@@ -20,7 +20,7 @@ async function beginAttempt(){
 async function syncResult(){
  const b=el('go');if(!b||b.disabled||doneSaved)return;const current=attempt.id;
  b.disabled=true;b.textContent='正在儲存…';
- try{await api({...attempt,action:'done',text:record.text,choice:record.choice,hit:record.marks.some(m=>m.hit)});
+ try{await api({...attempt,action:'done',text:record.text,choice:answerAuditText(record),choiceFinal:record.choice,choiceHistory:record.choiceHistory,choiceSubmissions:record.choiceSubmissions,hit:record.marks.some(m=>m.hit)});
  if(current!==attempt?.id)return;doneSaved=true;b.textContent='已寫入總表 · 完成任務';b.onclick=()=>finish(0)}
  catch{b.textContent='尚未儲存 · 點此重試';b.onclick=syncResult}
  finally{b.disabled=false}
@@ -41,3 +41,4 @@ el('query').onsubmit=async e=>{
  }catch{notice.textContent='查詢未成功，請確認單位及鑰匙。多次失敗請五分鐘後再試。'}
  finally{el('find').disabled=false;el('lookup').disabled=false}
 }
+

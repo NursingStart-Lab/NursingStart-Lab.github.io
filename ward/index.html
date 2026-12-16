@@ -75,7 +75,7 @@ body>.sound{position:fixed;top:max(6px,env(safe-area-inset-top));right:10px;z-in
 <p id="errorPDF" role="alert"></p></dialog>
 <style>#audit{width:min(420px,94vw);padding:24px}#audit input,#audit select{font:inherit;width:100%;padding:12px;margin:6px 0 14px;border:1px solid #95b5ad;border-radius:12px}#inspect,#inspectMap{color:#07665d;text-decoration:underline;font-size:14px}#audit label{display:block;text-align:left;font-weight:600}#notice{color:#075d56}#list{text-align:left}.person{padding:13px 0;border-top:1px solid #d8ded9}.person small{display:block;margin-top:5px}#privacy{font-size:14px;line-height:1.55}footer{flex-wrap:wrap}</style>
 <dialog id="audit"><small>NurseStart Lab</small><h2>單位學習進度</h2><form id="query"><label>單位<select id="lookup" required><option>示範A</option><option>示範B</option></select></label><label>護理長鑰匙<input type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{12}" required id="pin" placeholder="12 位數字"></label><button class="primary" id="find">查詢進度</button><button type="button" id="back">返回</button></form><p id="notice" role="status"></p><div id="list"></div></dialog>
-<script src="record.js?v=14"></script><script src="learn.js"></script>
+<script src="record.js?v=15"></script><script src="learn.js?v=2"></script>
 <script>
 const $=x=>document.getElementById(x),map=$('map'),panel=$('panel'),names=['午後的給藥時光','安靜的點滴聲','備藥室尋蹤','護理站來訊','守護行動'],pos=[[32,54.8,22,'#74dbce'],[75.7,45,13.5,'#ffb263'],[54,29.5,13,'#96cfff'],[32.8,12.6,13,'#edaae5'],[73.7,2.4,14,'#ffd35d']],paths=['M787 684 Q1190 592 1210 555','M1140 580 Q1040 500 930 442','M845 464 Q366 432 543 296','M637 300 Q753 246 1008 216 T1160 167'];
 let key='demo',n=0,busy=false,timer;
@@ -210,7 +210,25 @@ function lesson(t){
  rec.textContent='學習紀錄 PDF';$('go').textContent='完成任務';syncResult();
  }if(ok)panel.scrollTop=t===2?0:panel.scrollHeight}
  $('prev').onclick=()=>lesson(t-1);$('go').onclick=()=>{if(ok)t===2?finish(0):lesson(t+1)}
- if(t<2){choices[t].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.className='choice';b.onclick=()=>{if(ok)return;selectedAnswer=s;for(let a of $('answers').children)a.style.background='';const correct=s==='非一劑量';b.style.background=correct?'#abebd9':'#ffd7b5';answer(correct)};$('answers').append(b)});return}
+ if(t===1){
+ $('go').hidden=false;$('go').disabled=!selectedAnswer;$('go').textContent='確認作答，下一題 →';
+ $('feed').textContent='每次點選與提交都會保留於學習紀錄，供完成後回顧。';
+ const buttons=[];
+ choices[t].forEach(s=>{
+  const b=document.createElement('button');b.textContent=s;b.className='choice';
+  b.setAttribute('aria-pressed',String(selectedAnswer===s));
+  if(selectedAnswer===s)b.style.background='#c9e8ee';
+  b.onclick=()=>{
+   logAnswerSelection(s);
+   buttons.forEach(a=>{const active=a===b;a.style.background=active?'#c9e8ee':'';a.setAttribute('aria-pressed',String(active))});
+   $('go').disabled=false;
+   $('feed').textContent='已選擇「'+s+'」。確認後可進入下一題，這次點選已保留。';
+  };
+  buttons.push(b);$('answers').append(b);
+ });
+ $('go').onclick=()=>{if(!selectedAnswer)return;submitAnswerSelection();lesson(2)};
+ return
+ }
  let c=$('pen'),ctx=c.getContext('2d'),pts=[];function xy(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*744/r.width,(e.clientY-r.top)*896/r.height]}
  ctx.lineWidth=6;ctx.lineCap='round';ctx.strokeStyle='#d11125';
  c.onpointerdown=e=>{if(ok)return;c.setPointerCapture(e.pointerId);pts=[xy(e)];ctx.clearRect(0,0,744,896);ctx.beginPath();ctx.moveTo(...pts[0])};
@@ -223,3 +241,4 @@ function lesson(t){
 }
 welcome();
 </script></html>
+

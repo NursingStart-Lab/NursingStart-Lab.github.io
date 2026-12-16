@@ -1,7 +1,10 @@
-let selectedAnswer='',marks=[],record=null,link=null;
+let selectedAnswer='',answerHistory=[],answerSubmissions=[],marks=[],record=null,link=null;
+function logAnswerSelection(choice){selectedAnswer=choice;answerHistory.push({sequence:answerHistory.length+1,choice,at:new Date().toISOString()})}
+function submitAnswerSelection(){answerSubmissions.push({sequence:answerSubmissions.length+1,choice:selectedAnswer,selectionSequence:answerHistory.length,at:new Date().toISOString()})}
+function answerAuditText(r){const history=r.choiceHistory||[], submissions=r.choiceSubmissions||[];return ['提交答案：'+r.choice,'首次選擇：'+(history[0]?.choice||'未記錄'),'點選歷程（臺灣時間）',...history.map(h=>h.sequence+'. '+h.choice+'（'+new Date(h.at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})+'）'),'提交歷程',...submissions.map(h=>h.sequence+'. '+h.choice+'（第 '+h.selectionSequence+' 次點選後提交）')].join('\n')}
 const report=document.getElementById('report'),el=id=>document.getElementById(id);
 function resetReport(){
- selectedAnswer='';marks=[];record=null;el('recordBtn').hidden=true;
+ selectedAnswer='';answerHistory=[];answerSubmissions=[];marks=[];record=null;el('recordBtn').hidden=true;
  release();
 }
 function release(){
@@ -11,7 +14,7 @@ function release(){
 }
 function completeReport(){
  const date=new Date();
- record={date:date.toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}),text:original,choice:selectedAnswer,marks:marks.slice(),file:'NurseStart_M01_'+date.getTime()+'.pdf'};
+ record={date:date.toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}),text:original,choice:selectedAnswer,choiceHistory:answerHistory.map(h=>({...h})),choiceSubmissions:answerSubmissions.map(h=>({...h})),marks:marks.slice(),file:'NurseStart_M01_'+date.getTime()+'.pdf'};
  el('recordBtn').hidden=false;
 }
 const tenure=el('tenure'),music=el('music');
@@ -152,12 +155,12 @@ async function drawReport(){
  function room(h){if(y+h>1550){endPage();pageStart()}}
  function head(n,s){room(135);text(n,80,y,30,teal,true);text(s,154,y,35,ink,true,950);y+=62}
  function lines(s){
- c.font='32px system-ui, sans-serif';let buf='';function line(){room(15);text(buf,154,y,32,ink,false,946);y+=49;buf='';c.font='32px system-ui, sans-serif'}
+ c.font='32px system-ui, sans-serif';let buf='';function line(){room(49);text(buf,154,y,32,ink,false,946);y+=49;buf='';c.font='32px system-ui, sans-serif'}
  for(let a of s.replace(/\n{3,}/g,'\n\n')){if(a==='\n'){line();continue}if(c.measureText(buf+a).width>942&&!'，。！？、；）」』'.includes(a))line();buf+=a}
  if(buf)line();y+=31
  }
  pageStart();head('01','看完影片，你觀察到什麼？');lines(record.text);
- head('02','畫面中的紅框代表什麼？');lines(record.choice);
+ head('02','畫面中的紅框代表什麼？');lines(answerAuditText(record));
  room(575);head('03','圈出本次醫囑的劑量');
  const sets=record.marks.length>1?[record.marks[0],record.marks.at(-1)]:[record.marks[0]];
  sets.forEach((m,i)=>{
@@ -200,3 +203,4 @@ el('profile').onsubmit=async e=>{
  fallback();
  }catch(err){el('errorPDF').textContent='產生紀錄時發生問題，請再試一次。'}finally{el('makePDF').disabled=false}
 }
+
