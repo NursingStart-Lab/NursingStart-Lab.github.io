@@ -190,6 +190,13 @@ music.addEventListener('playing', () => {
   soundUI();
 });
 music.addEventListener('pause', soundUI);
+const BGM_PLAYLIST = ['bgm-1.mp3', 'bgm-2.mp3'];
+music.addEventListener('ended', () => {
+  if(!sound || el('panel').open || document.hidden) return;
+  const cur = music.getAttribute('src') || 'bgm-1.mp3';
+  const next = BGM_PLAYLIST[(BGM_PLAYLIST.indexOf(cur) + 1) % BGM_PLAYLIST.length];
+  changeTrack(next);
+});
 document.querySelectorAll('.sound').forEach(b => b.onclick = () => {
   sound = !sound || music.paused;
   if(sound) startMusic(); else stopMusic();
@@ -238,7 +245,7 @@ function welcome(){
   report.classList.add('start');
   if(!report.open) report.showModal();
   report.focus();
-  soundUI(); fitForm(); changeTrack('garden.mp3');
+  soundUI(); fitForm(); changeTrack('bgm-1.mp3');
 }
 report.addEventListener('cancel', e => { if(entry) e.preventDefault(); });
 
