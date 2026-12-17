@@ -9,7 +9,7 @@ window.APP_CONFIG = {
   missions: [
     { num:'01', code:'M01', name:'午後的給藥時光', status:'已開放', open:true,  video:'case01-v6.mp4', mode:'藥袋圈選',   series:'給藥與輸液安全', passRule:'畫到對',         zone:1 },
     { num:'02', code:'M02', name:'幫浦大作戰',     status:'已開放', open:true,  video:'case02-v2.mp4', mode:'幫浦模擬',   series:'給藥與輸液安全', passRule:'記錄錯誤不卡關', zone:1 },
-    { num:'03', code:'M03', name:'備藥室尋蹤',     status:'未開放', open:false, video:'',              mode:'觀察與單選', series:'給藥與輸液安全', passRule:'記錄錯誤不卡關', zone:1 },
+    { num:'03', code:'M03', name:'幫浦副本',       status:'已開放', open:true,  optional:true, video:'', mode:'自由練習副本', series:'給藥與輸液安全', passRule:'自由副本（不計分）', zone:1 },
     { num:'04', code:'M04', name:'護理站來訊',     status:'未開放', open:false, video:'',              mode:'觀察與單選', series:'給藥與輸液安全', passRule:'記錄錯誤不卡關', zone:1 },
     { num:'05', code:'M05', name:'守護行動',       status:'未開放', open:false, video:'',              mode:'觀察與單選', series:'給藥與輸液安全', passRule:'記錄錯誤不卡關', zone:1 }
   ],
@@ -274,7 +274,7 @@ function renderAuditDashboard(res, unit, secret){
         ${redFlags.length ? `
           <div class="rf-list">
             ${redFlags.map(r => `
-              <div class="rf-item ${r.redFlag.startsWith('紅旗') ? 'rf-high' : 'rf-mid'}">
+              <div class="rf-item ${r.redFlag.includes('紅旗') ? 'rf-high' : 'rf-mid'}">
                 <strong>${r.staff} · ${r.missionCode} ${r.missionName}</strong>
                 <span class="rf-badge">${r.redFlag}</span>
                 <small>${r.errorSummary || '請檢視操作軌跡'}（${r.stamp}）</small>
@@ -329,7 +329,7 @@ function renderAuditDashboard(res, unit, secret){
           <label><input type="checkbox" class="act-chk" value="已於晨間會議／病房會議播放影片並統一講評" checked> 已於晨間會議／病房會議播放影片並統一講評</label>
           <label><input type="checkbox" class="act-chk" value="已重申「非一劑量藥袋紅筆圈選用法用量」原則"> 已重申「非一劑量藥袋紅筆圈選用法用量」原則</label>
           <label><input type="checkbox" class="act-chk" value="已重申「雙人覆核遭中斷時，須從頭重新核對」共識"> 已重申「雙人覆核遭中斷時，須從頭重新核對」共識</label>
-          <label><input type="checkbox" class="act-chk" value="已提醒「幫浦超限或有疑慮時先停手並 CALL HELP」"> 已提醒「幫浦超限或有疑慮時先停手並 CALL HELP」</label>
+          <label><input type="checkbox" class="act-chk" value="已提醒「幫浦超限停手通報、啟動後完成上鎖，並可至幫浦副本練習」"> 已提醒「幫浦超限停手通報、啟動後完成上鎖，並可至幫浦副本練習」</label>
           <label><input type="checkbox" class="act-chk" value="已完成高風險紅旗人員個別確認／實機覆核"> 已完成高風險紅旗人員個別確認／實機覆核</label>
         </fieldset>
 
@@ -441,7 +441,7 @@ function renderAuditDashboard(res, unit, secret){
     const item = document.createElement('div'); item.className = 'person';
     const s = document.createElement('strong');
     s.textContent = staff + '　' + (mCode ? (mCode + ' ') : '') + state + (rf && rf !== '正常' && rf !== '學習中' ? ('　[' + rf + ']') : '');
-    if(rf && rf.startsWith('紅旗')) s.style.color = '#b42318';
+    if(rf && rf.includes('紅旗')) s.style.color = '#b42318';
     const time = document.createElement('small');
     time.textContent = stamp + (errSum ? ('　·　' + errSum) : '');
     item.append(s, time);

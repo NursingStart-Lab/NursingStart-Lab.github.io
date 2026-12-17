@@ -266,6 +266,85 @@ body>.sound{position:fixed;top:max(6px,env(safe-area-inset-top));right:10px;z-in
 .p360-arrow:active{background:#d4cdc2;border-radius:18px}
 
 .p360-manual-strip{margin-top:8px;background:#f8f6f2;border:1px solid #b5afa9;border-radius:6px;padding:5px 8px;font-size:9.5px;color:#1e293b;display:flex;align-items:center;gap:6px;line-height:1.25}
+.ehr-mobile-strip{display:none}
+.streak-pill{background:#ffedd5;color:#9a3412;border:1.5px solid #fb923c;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800}
+.fb-diag{margin:6px 0 10px;padding:7px 10px;border-radius:10px;background:#ffffffcc;color:#7f1d1d;font-size:13px;line-height:1.45;font-weight:700}
+
+/* 超限 >999 警示意義彈窗 */
+.over-limit-card{border:2.5px solid #dc2626}
+.ol-badge{display:inline-block;background:#fee2e2;color:#b91c1c;font-weight:800;font-size:12.5px;padding:4px 10px;border-radius:999px;margin-bottom:8px}
+.ol-title{margin:0 0 12px;font-size:18px;color:#1e293b;line-height:1.4}
+.ol-options{display:flex;flex-direction:column;gap:9px}
+.ol-opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#1e293b;font-size:14.5px;line-height:1.45;font-weight:600;transition:.15s}
+.ol-opt:hover{border-color:#0d9488;background:#f0fdfa}
+
+/* 幫浦副本（超級瑪莉香菇屋自由練習區） */
+.dungeon-lobby{max-width:600px;margin:0 auto;text-align:center}
+.dungeon-head h2{margin:6px 0 14px;font-size:23px;color:#0f4c5c}
+.dungeon-pill{display:inline-block;background:#fef3c7;color:#92400e;border:1.5px solid #f59e0b;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:800;margin-bottom:4px}
+.dungeon-cards{display:flex;flex-direction:column;gap:10px;text-align:left}
+.dungeon-card{display:flex;align-items:flex-start;gap:12px;width:100%;padding:14px 16px;border-radius:16px;border:2px solid #cbd5e1;background:#ffffff;color:#1e293b;box-shadow:0 3px 10px #0f172a0d;transition:.15s}
+button.dungeon-card:hover{border-color:#0d9488;background:#f0fdfa;transform:translateY(-1px)}
+.dg-ico{font-size:26px;line-height:1.1;flex-shrink:0}
+.dg-txt{flex:1}
+.dg-txt strong{display:block;font-size:16px;color:#0f4c5c;margin-bottom:3px}
+.dg-txt small{display:block;font-size:13px;color:#475569!important;font-weight:500;padding:0!important;line-height:1.4}
+.dg-focus-btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.dg-focus-btns button{padding:7px 11px;font-size:12.5px;border-radius:12px}
+
+/* 手機一屏免上下滑動專屬最佳化（吸頂單列醫囑 ＋ 緊湊 Plum 360 實機面板） */
+@media(max-width:780px){
+  dialog.lesson{padding:10px 10px 12px!important;max-height:96dvh}
+  #close{top:6px;right:6px;width:30px;height:30px;font-size:18px}
+  .pump-top{gap:4px;margin-bottom:6px;padding-right:34px}
+  .pump-h2{font-size:14.5px!important;margin:0}
+  .star-counter{font-size:11.5px;padding:2px 7px}
+  .pump-dots .dot{width:20px;height:20px;font-size:10.5px}
+  .pump-grid{grid-template-columns:1fr;gap:6px}
+  .pump-order-col{position:sticky;top:-10px;z-index:8;background:#fffbf4;padding-top:2px}
+  .ehr-win{margin-bottom:4px;border-width:1.5px;border-radius:8px}
+  .ehr-tabs,.ehr-tbl-wrap{display:none}
+  .ehr-mobile-strip{display:block;background:#73a942;color:#081704;padding:6px 10px;text-align:left}
+  .ems-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12.5px;font-weight:800;line-height:1.2}
+  .ems-dose{background:#fff8;padding:1px 6px;border-radius:6px;white-space:nowrap;font-size:11.5px}
+  .ems-instr{font-size:13px;font-weight:800;margin-top:2px;line-height:1.25}
+  .pump-feedback{padding:8px 10px;margin-bottom:4px;font-size:13px}
+  .fb-actions{margin-top:6px}
+  .fb-actions button{padding:7px 12px;font-size:12.5px}
+  .p360-housing{padding:7px 7px 6px;border-radius:16px;max-width:100%}
+  .p360-faceplate{padding:6px 7px 8px;border-radius:10px}
+  .p360-toprow{padding:0 10px 4px}
+  .p360-drop{width:11px;height:14px}
+  .p360-audio .bell-circle{width:26px;height:26px;font-size:12px}
+  .p360-audio small{font-size:8px}
+  .p360-lcd{margin-bottom:5px;border-width:2px}
+  .p360-top{min-height:22px;font-size:13.5px}
+  .p360-subbar{font-size:11px;padding:1px 6px}
+  .p360-main-grid{padding:7px 6px 4px;row-gap:2px}
+  .p360-val-a,.p360-val-b{font-size:19px}
+  .p360-mid-lbl{font-size:12px}
+  .p360-prog-rows{padding:6px 6px 4px;gap:4px}
+  .p360-prow{font-size:12.5px;grid-template-columns:58px 1fr 48px}
+  .p360-prow .pbox{font-size:16px;min-height:24px;padding:2px 6px}
+  .p360-confirm-rows{padding:7px 8px 4px;gap:4px}
+  .p360-pass-body{padding:10px 8px 10px}
+  .p360-pass-title{font-size:12.5px;margin-bottom:8px}
+  .p360-msgbar{min-height:28px;font-size:11px;padding:3px 6px}
+  .p360-softtabs span{min-height:24px;font-size:12px}
+  .p360-softtabs span.sm{font-size:9.5px}
+  .p360-softkeys{gap:4px;margin-bottom:6px}
+  .p360-sk{height:26px;font-size:13px}
+  .p360-keypad{grid-template-columns:46px 1fr 46px;gap:5px}
+  .p360-round .ico{width:31px;height:31px;font-size:15px}
+  .p360-round small{font-size:7.5px}
+  .p360-col-num{gap:4px}
+  .p360-nk{min-height:35px}
+  .p360-nk strong{font-size:17px}
+  .p360-nk small{font-size:7.5px}
+  .p360-rocker{width:38px}
+  .p360-arrow{font-size:16px}
+  .p360-manual-strip{display:none}
+}
 .pump-overlay{position:fixed;inset:0;background:#0f172a99;display:grid;place-items:center;z-index:30;padding:14px}
 .pump-overlay-card{background:#fff;color:#192f44;border-radius:18px;padding:18px;width:min(540px,94vw);max-height:86dvh;overflow:auto;box-shadow:0 16px 40px #00000044}
 .pump-overlay-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid #e2e8f0;padding-bottom:8px}
@@ -359,9 +438,9 @@ body>.sound{position:fixed;top:max(6px,env(safe-area-inset-top));right:10px;z-in
   <div id="list"></div>
 </dialog>
 
-<script src="pump.js?v=5"></script>
-<script src="record.js?v=19"></script>
-<script src="learn.js?v=6"></script>
+<script src="pump.js?v=6"></script>
+<script src="record.js?v=20"></script>
+<script src="learn.js?v=7"></script>
 <script>
 const $ = x => document.getElementById(x), map = $('map'), panel = $('panel');
 const pos = [[32,54.8,22,'#74dbce'],[75.7,45,13.5,'#ffb263'],[54,29.5,13,'#96cfff'],[32.8,12.6,13,'#edaae5'],[73.7,2.4,14,'#ffd35d']];
@@ -372,7 +451,12 @@ function say(s){ clearTimeout(timer); $('toast').hidden = false; $('toast').text
 window.say = say;
 
 function getMissions(){ return (window.APP_CONFIG && window.APP_CONFIG.missions) ? window.APP_CONFIG.missions : []; }
+function isOptionalMission(m){
+  if(!m) return false;
+  return !!(m.optional || m.code === 'M03' || m.type === '自由練習副本' || String(m.mode || '').includes('副本'));
+}
 function getOpenMissions(){ return getMissions().filter(m => m.open); }
+function getMainOpenMissions(){ return getMissions().filter(m => m.open && !isOptionalMission(m)); }
 
 const parts = {
   interior:new Path2D("M166 195L219 155L415 150L440 166H495V438H166Z"),
@@ -388,14 +472,66 @@ let state = [0, 0, 0, 0]; // [m1WalkT, m2DoorOpen, m3DoorOpen, m3EnterT]
 art.onload = bay.onload = () => pose(...state);
 art.src = 'map.png'; bay.src = 'ward.webp';
 
-function drawNurseSprite(c, tx, ty, sc, beat, lift, alpha = 1){
+function drawNurseSprite(c, tx, ty, sc, beat, lift, alpha = 1, flipX = false, mode = 'cart'){
   c.save();
   c.globalAlpha = alpha;
   c.translate(tx, ty);
-  c.scale(sc, sc);
+  c.scale(flipX ? -sc : sc, sc);
   function layer(part, x, y, degrees){
     c.save(); c.translate(x, y); c.rotate(degrees * Math.PI / 180); c.translate(-x, -y);
     c.clip(parts[part], 'evenodd'); c.drawImage(art, 200, 470, 620, 470, 0, 0, 620, 470); c.restore();
+  }
+  if(mode === 'pump'){
+    // 護理師推著 3D 點滴架＋Plum 360 輸液幫浦前進（用於完成 M02 後前往「幫浦副本」）
+    for(const [x, y, w, h] of [[402,418,62,10],[266,421,64,5]]){
+      c.beginPath(); c.ellipse(x, y, w, h, 0, 0, 2 * Math.PI); c.fillStyle = '#55210834'; c.fill();
+    }
+    layer('rear', 260, 319, -20 * lift - 12 * beat);
+    layer('front', 260, 319, 8 * lift + 12 * beat);
+    layer('nurse', 315, 290, .9 * beat);
+
+    // 繪製 3D 點滴輪座與金屬支桿
+    c.save();
+    c.translate(0, -1.5 * lift);
+    c.strokeStyle = '#64748b'; c.lineWidth = 10; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(356, 405); c.lineTo(448, 405); c.stroke();
+    c.fillStyle = '#334155';
+    [[360,413],[402,416],[444,413]].forEach(([wx, wy]) => { c.beginPath(); c.arc(wx, wy, 9, 0, Math.PI * 2); c.fill(); });
+    const poleGrad = c.createLinearGradient(394, 0, 410, 0);
+    poleGrad.addColorStop(0, '#cbd5e1'); poleGrad.addColorStop(0.5, '#f8fafc'); poleGrad.addColorStop(1, '#64748b');
+    c.fillStyle = poleGrad;
+    c.fillRect(396, 118, 12, 288);
+    c.strokeStyle = '#94a3b8'; c.lineWidth = 7;
+    c.beginPath(); c.moveTo(402, 124); c.quadraticCurveTo(426, 102, 434, 126); c.stroke();
+    c.fillStyle = '#e0f2fe'; c.strokeStyle = '#38bdf8'; c.lineWidth = 4;
+    c.beginPath(); c.roundRect(410, 128, 48, 72, 14); c.fill(); c.stroke();
+    c.fillStyle = '#bae6fd';
+    c.beginPath(); c.roundRect(415, 152, 38, 43, 8); c.fill();
+    c.strokeStyle = '#94a3b8'; c.lineWidth = 4;
+    c.beginPath(); c.moveTo(434, 200); c.quadraticCurveTo(436, 224, 412, 236); c.stroke();
+    c.fillStyle = '#d6d1cb'; c.strokeStyle = '#64748b'; c.lineWidth = 4;
+    c.beginPath(); c.roundRect(354, 232, 96, 104, 16); c.fill(); c.stroke();
+    c.fillStyle = '#7e7b9a';
+    c.beginPath(); c.roundRect(363, 241, 78, 86, 10); c.fill();
+    c.fillStyle = '#dbeafe';
+    c.fillRect(370, 249, 64, 34);
+    c.fillStyle = '#2d3f88';
+    c.fillRect(370, 275, 64, 8);
+    c.fillStyle = '#4ade80';
+    c.beginPath(); c.arc(375, 245, 4.5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#16a34a';
+    c.beginPath(); c.arc(378, 297, 6.5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ef4444';
+    c.beginPath(); c.arc(378, 314, 6.5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#f8fafc';
+    for(let r = 0; r < 3; r++){
+      for(let col = 0; col < 3; col++){
+        c.fillRect(392 + col * 13, 290 + r * 11, 9, 7);
+      }
+    }
+    c.restore();
+    c.restore();
+    return;
   }
   for(const [x, y, w, h] of [[383,415,106,12],[266,421,64,5]]){
     c.beginPath(); c.ellipse(x, y, w, h, 0, 0, 2 * Math.PI); c.fillStyle = '#55210834'; c.fill();
@@ -439,19 +575,19 @@ function pose(t, opening, opening3 = 0, enter3 = 0){
     c.drawImage(art, 862, 342, 110, 138, 862 + 110 * opening3, 342, 110, 138);
     c.restore();
   }
-  // 第二關打勾完成後，護理師推工作車出現在第三關「備藥室尋蹤」門前！
+  // 第二關打勾完成後，護理師推工作車出現在第二關左側斜坡（黃色圈處），面向左上方第三關大門！
   if(sessionRecords.M02 && enter3 < 1){
     const beat3 = enter3 > 0 ? Math.sin(10 * Math.PI * enter3) : 0;
     const lift3 = enter3 > 0 ? (Math.sin(5 * Math.PI * enter3) ** 2) : 0;
-    const tx = 655 + enter3 * 125;
-    const ty = 328 - enter3 * 14;
-    const sc = 0.41 * (1 - enter3 * 0.22);
-    const al = Math.max(0, 1 - Math.max(0, (enter3 - 0.55) / 0.45));
+    const tx = 1190 - enter3 * 235;
+    const ty = 330 - enter3 * 22;
+    const sc = 0.42 * (1 - enter3 * 0.22);
+    const al = Math.max(0, 1 - Math.max(0, (enter3 - 0.65) / 0.35));
     c.save();
-    if(enter3 > 0.25){
-      c.beginPath(); c.rect(620, 280, 355, 210); c.clip();
+    if(enter3 > 0.35){
+      c.beginPath(); c.rect(720, 290, 480, 250); c.clip();
     }
-    drawNurseSprite(c, tx, ty, sc, beat3, lift3, al);
+    drawNurseSprite(c, tx, ty, sc, beat3, lift3, al, true, 'pump');
     c.restore();
   }
 }
@@ -522,9 +658,9 @@ function focusOn(j){
 
 function render(){
   const allM = getMissions();
-  const openM = getOpenMissions();
-  const maxOpen = Math.max(1, openM.length);
-  const doneCount = Object.keys(sessionRecords).length;
+  const mainOpenM = getMainOpenMissions();
+  const maxOpen = Math.max(1, mainOpenM.length);
+  const doneCount = mainOpenM.filter(m => !!sessionRecords[m.code]).length;
 
   // 若表 B 超過 5 關，自動顯示分區頁籤（1-5 關維持原貌不顯示）
   const zoneBar = $('zoneBar');
@@ -554,13 +690,16 @@ function render(){
   map.querySelectorAll('button').forEach(b => b.remove());
   pos.forEach(([x, y, w, c], j) => {
     const m = allM[j] || { num: String(j + 1).padStart(2, '0'), code: 'M0' + (j + 1), name: '預留關卡', open: false };
-    const isDone = !!sessionRecords[m.code];
-    const isActive = !isDone && m.open && (j === 0 || !!sessionRecords[allM[j - 1]?.code]);
+    const isOpt = isOptionalMission(m);
+    const isDone = !isOpt && !!sessionRecords[m.code];
+    const priorMainDone = allM.slice(0, j).filter(x => x.open && !isOptionalMission(x)).every(x => !!sessionRecords[x.code]);
+    const isActive = isOpt ? (m.open && !!sessionRecords.M02) : (!isDone && m.open && priorMainDone);
     let a = document.createElement('button');
     a.style.cssText = '--x:' + x + '%;--y:' + y + '%;--w:' + w + '%;--c:' + c;
     a.className = isActive ? 'active' : '';
-    a.innerHTML = '<b><small>MISSION ' + m.num + '</small>' + m.name + '</b>' + (isDone ? '<i>✓</i>' : (isActive && j ? '<i>▶</i>' : ''));
-    a.ariaLabel = m.name + (isDone ? ' 已完成' : m.open ? ' 可進入' : ' 未開放');
+    const subTag = isOpt ? '🍄 自由副本（選配）' : ('MISSION ' + m.num);
+    a.innerHTML = '<b><small>' + subTag + '</small>' + m.name + '</b>' + (isDone ? '<i>✓</i>' : (isOpt && m.open ? '<i>★</i>' : (isActive && j ? '<i>▶</i>' : '')));
+    a.ariaLabel = m.name + (isOpt ? ' 自由練習副本（選配）' : isDone ? ' 已完成' : m.open ? ' 可進入' : ' 未開放');
     a.onclick = () => openTask(j, m.code);
     map.append(a);
   });
@@ -583,8 +722,8 @@ function render(){
     }));
   }
 
-  $('note').textContent = '本次已完成　' + doneCount + ' / ' + maxOpen + ' 關（已開放）';
-  const nextMission = openM.find(m => !sessionRecords[m.code]) || openM[0];
+  $('note').textContent = '主線已完成　' + doneCount + ' / ' + maxOpen + ' 關（已開放）';
+  const nextMission = mainOpenM.find(m => !sessionRecords[m.code]) || mainOpenM[0];
   if(nextMission){
     const nextIdx = allM.findIndex(m => m.code === nextMission.code);
     $('next').textContent = (sessionRecords[nextMission.code] ? '回顧 ' : '') + nextMission.name + '　▶';
@@ -608,7 +747,7 @@ function finish(j, code){
   render();
   if(j === 1){
     focusOn(2);
-    say('✓ ' + window.getMissionName('M02') + ' 完成！護理師已抵達「' + window.getMissionName('M03') + '」門前');
+    say('✓ 主線通關！想再多練手感可點「' + window.getMissionName('M03') + '」（選配免強迫）');
     return;
   }
   const m = window.getMissionByCode(code || ('M' + String(j + 1).padStart(2, '0')));
@@ -619,26 +758,37 @@ async function openTask(j, missionCode){
   if(busy) return;
   const allM = getMissions();
   const m = (missionCode && window.getMissionByCode(missionCode)) || allM[j];
-  // 第三關「備藥室尋蹤」：若已完成第二關，點選時播放「門緩慢打開、護理師推車進去」動畫！
-  if(m && m.code === 'M03' && sessionRecords.M02){
-    enterDoor3(async () => {
-      if(m.open){
-        stopMusic();
-        await ensureMissionStarted(m.code);
-        openGenericMission(m);
-      } else {
-        say('「' + m.name + '」教案籌備中，敬請期待！');
-        setTimeout(() => pose(1, 1, 0, 0), 1200);
-      }
-    });
+  // 第三關「幫浦副本」（如超級瑪莉香菇屋：自由選配練習區，不計入主線與表 A，熟手可直接路過前往未來第 4 關）
+  if(m && isOptionalMission(m)){
+    const openDungeonModal = () => {
+      stopMusic();
+      panel.classList.add('lesson');
+      if(!panel.open) panel.showModal();
+      panel.scrollTop = 0;
+      const ctrl = window.startPumpDungeon($('body'), {
+        onExit: () => {
+          if(activePumpCleanup){ activePumpCleanup(); activePumpCleanup = null; }
+          panel.close();
+          changeTrack('bgm-1.mp3');
+          render();
+        }
+      });
+      activePumpCleanup = ctrl.cleanup;
+    };
+    if(sessionRecords.M02){
+      enterDoor3(openDungeonModal);
+    } else {
+      openDungeonModal();
+    }
     return;
   }
   if(!m || !m.open){
     return say((m ? m.name : '此關卡') + '尚未開放');
   }
-  // 依序解鎖檢查：第二關須先完成第一關
-  if(j > 0 && !sessionRecords.M01){
-    return say('請先完成第一關「' + window.getMissionName('M01') + '」');
+  // 依序解鎖檢查：僅檢查先前「必選主線」關卡，略過「幫浦副本」香菇屋，讓熟手未來可直接前往第 4 關！
+  const missingPrior = allM.slice(0, j).find(x => x.open && !isOptionalMission(x) && !sessionRecords[x.code]);
+  if(missingPrior){
+    return say('請先完成「' + missingPrior.name + '」');
   }
 
   stopMusic();
@@ -816,20 +966,23 @@ function lesson(t){
     $('body').querySelector('.tip').hidden = true;
 
     const wrongCnt = rec.marks.filter(m => !m.hit).length;
+    const q2RightAnswer = q2Meta.answer || '非一劑量';
+    const q2IsWrong = rec.choice !== q2RightAnswer;
     const recBtn = document.createElement('button');
     recBtn.className = 'choice';
     recBtn.textContent = '檢視／下載本關學習紀錄 PDF';
     recBtn.onclick = () => showReport('M01');
     $('go').before(recBtn);
 
-    // 改考卷模式：明確區隔【學員作答與錯誤紀錄】vs【標準參考解答與教學講評】
+    // 改考卷模式：明確區隔【學員作答與錯誤紀錄】vs【標準參考解答與教學講評】；第 2 題答錯明確顯示紅框警示
     $('feed').style.color = '#19334b';
     $('feed').innerHTML = `
+      ${q2IsWrong ? `<div class="pump-feedback fb-danger_start" style="text-align:left;margin:6px 0 10px"><strong>🚨 第 2 題紅框判斷警示：</strong>您選擇了「${escapeHtmlUI(rec.choice)}」，正確應為「${escapeHtmlUI(q2RightAnswer)}」（已標註紅旗供後續釐清）。</div>` : ''}
       <div class="exam-split">
         <div class="exam-student">
           <span class="exam-badge">學員原始作答與錯誤紀錄</span><br>
           <strong>第 1 題觀察：</strong>${escapeHtmlUI(rec.text)}<br>
-          <strong>第 2 題最終選擇：</strong>${escapeHtmlUI(rec.choice)}（共點選 ${rec.choiceHistory.length} 次）<br>
+          <strong>第 2 題最終選擇：</strong><strong style="color:${q2IsWrong ? '#b42318' : '#006960'}">${escapeHtmlUI(rec.choice)}${q2IsWrong ? '（✗ 警示）' : '（✓ 正確）'}</strong><br>
           <strong>第 3 題藥袋圈選：</strong>共嘗試 ${rec.marks.length} 次（含錯誤 ${wrongCnt} 次，歷次畫痕已全部收錄於 PDF）
         </div>
         <div class="exam-answer">
@@ -998,9 +1151,9 @@ function launchCase02Pump(q2CorrectAnswer){
       const q2Wrong = case02State.q2Choice !== q2CorrectAnswer;
       let finalFlag = pumpPayload.redFlagLevel || '正常';
       const errParts = [];
-      if(q2Wrong) errParts.push('Part1安全處置誤選「' + case02State.q2Choice + '」');
-      if(pumpPayload.errorSummary && pumpPayload.errorSummary !== '7 題皆依醫囑完成') errParts.push(pumpPayload.errorSummary);
-      if(q2Wrong && finalFlag === '正常') finalFlag = '紅旗｜認知誤判';
+      if(q2Wrong) errParts.push('Part1雙人覆核中斷處置誤選「' + case02State.q2Choice + '」');
+      if(pumpPayload.errorSummary && !/^\d+\s*題皆依醫囑完成$/.test(pumpPayload.errorSummary)) errParts.push(pumpPayload.errorSummary);
+      if(q2Wrong && finalFlag === '正常') finalFlag = '🟠 關注';
 
       const m2Rec = completeM02Report({
         missionName: m2.name,
@@ -1010,12 +1163,12 @@ function launchCase02Pump(q2CorrectAnswer){
         q2Submissions: case02State.q2Submissions,
         pump: pumpPayload,
         redFlagLevel: finalFlag,
-        errorSummary: errParts.join('；') || '無異常'
+        errorSummary: errParts.join(' ｜ ') || '無異常'
       });
       n = Math.max(n, 2);
       render();
 
-      const isRed = finalFlag.startsWith('紅旗');
+      const isRed = finalFlag.includes('紅旗');
       $('body').innerHTML = `
         <small>MISSION 02 · ${escapeHtmlUI(m2.name)} · 實作完成</small>
         <h2>已完成 ${escapeHtmlUI(m2.name)}！</h2>
@@ -1025,15 +1178,16 @@ function launchCase02Pump(q2CorrectAnswer){
         </div>
         <div class="exam-split">
           <div class="exam-student">
-            <span class="exam-badge">本次實作學習摘要（記錄所有錯誤與操作歷程）</span><br>
+            <span class="exam-badge">本次實作白話摘要（供教學講評參考）</span><br>
             <strong>Plum 360 實作結果：</strong>${escapeHtmlUI(pumpPayload.summaryLine)}<br>
-            <strong>系統軌跡判讀：</strong><strong style="color:${isRed ? '#b42318' : '#006960'}">${escapeHtmlUI(finalFlag)}</strong><br>
-            <strong>明細說明：</strong>${escapeHtmlUI(m2Rec.errorSummary)}
+            <strong>系統風險判讀：</strong><strong style="color:${isRed ? '#b42318' : '#006960'}">${escapeHtmlUI(finalFlag)}</strong><br>
+            <strong>問題診斷說明：</strong>${escapeHtmlUI(m2Rec.errorSummary)}
           </div>
           <div class="exam-answer">
             <span class="exam-badge">重要安全提醒（教學講評）</span><br>
             ・高警訊輸液雙人覆核若遭中斷，應暫緩啟動並從頭重新核對設定。<br>
-            ・Plum 360 最高速率上限為 <strong>999 mL/hr</strong>；當醫囑換算超限（如 500 mL / 30 min = 1000 mL/hr）時，切勿私自改設 999 啟動，應停手並主動求助確認。
+            ・Plum 360 上限為 <strong>999 mL/hr</strong>；超限警示出現時應停手通報醫師確認醫囑，嚴禁私自改設 999 啟動。<br>
+            ・滴注核對啟動後，應按 <strong>LOCK KEYPAD → .963 → Enter</strong> 完成鍵盤上鎖防誤觸。
           </div>
         </div>
       `;
@@ -1052,9 +1206,8 @@ function launchCase02Pump(q2CorrectAnswer){
         pumpDetail: {
           summaryLine: pumpPayload.summaryLine,
           tasks: pumpPayload.tasks.map(t => ({
-            id: t.id, status: t.statusLabel, firstMatched: t.firstMatched, finalMatched: t.finalMatched,
-            attempts: t.attemptsCount, help: t.callHelpCount, video: t.videoOpenCount,
-            activeSec: t.activeSec, awaySec: t.awaySec, dangerFlags: t.dangerFlags
+            id: t.id, title: t.title, status: t.statusLabel, firstMatched: t.firstMatched, finalMatched: t.finalMatched,
+            attempts: t.attemptsCount, diagnosis: t.diagnosisSummary || '', activeSec: t.activeSec
           }))
         }
       }, doneBtn);

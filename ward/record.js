@@ -135,6 +135,8 @@ function completeGenericReport(code, payload){
  * 年資選單、音樂控制與登入介面（保留原本順暢解鎖機制，並修復護理長查詢顯示）
  * ========================================================================== */
 const tenure = el('tenure'), music = el('music');
+const BGM_VOLUME = 0.8; // 背景音樂再降低 20%，讓語音／警示音與臨床畫面更舒適
+if(music) music.volume = BGM_VOLUME;
 let sound = true, entry = true;
 for(const [title, range] of [
   ['未滿 1 年', ['未滿 1 個月', ...Array.from({ length: 11 }, (_, i) => (i + 1) + ' 個月')]],
@@ -170,6 +172,7 @@ function startMusic(){
   if(!sound || el('panel').open || document.hidden || (!music.paused && music.readyState >= 2)) return;
   const id = ++requested;
   music.muted = false;
+  music.volume = BGM_VOLUME;
   const pending = music.play();
   if(pending) pending.catch(err => {
     if(id !== requested || !sound) return;
@@ -531,51 +534,40 @@ async function drawReport(filterCode){
         + '・安全處置標準解答：暫緩啟動輸注，依醫囑重新核對設定並完成必要的雙人覆核。'
       );
 
-      // Part 2：Plum 360 7 題實作（教師快覽摘要＋紅旗評估）
+      // Part 2：Plum 360 7 題實作（白話錯因診斷＋教師快覽摘要）
       const pump = r.pump;
       if(pump && pump.tasks){
-        sectionBanner('【第二階段：Plum 360 實作 7 題教師快覽】（系統風險判讀：' + (r.redFlagLevel || '正常') + '）', r.redFlagLevel.startsWith('紅旗') ? '#fde8e8' : '#e8f4f6', r.redFlagLevel.startsWith('紅旗') ? red : teal);
-        drawWrapped('總結摘要：' + (pump.summaryLine || '') + '｜評估說明：' + (r.errorSummary || '無異常'), 90, 1010, 24, 36, r.redFlagLevel.startsWith('紅旗') ? red : ink);
+        const isRedFlag = String(r.redFlagLevel || '').includes('紅旗');
+        sectionBanner('【第二階段：Plum 360 實作 ' + r.pump.tasks.length + ' 題白話診斷摘要】（系統風險判讀：' + (r.redFlagLevel || '正常') + '）', isRedFlag ? '#fde8e8' : '#e8f4f6', isRedFlag ? red : teal);
+        drawWrapped('總結摘要：' + (pump.summaryLine || '') + '｜問題診斷：' + (r.errorSummary || '無異常'), 90, 1010, 24, 36, isRedFlag ? red : ink);
 
         pump.tasks.forEach(tk => {
-          ensureRoom(185);
-          const isDanger = tk.dangerFlags && tk.dangerFlags.length > 0;
-          const bg = isDanger ? '#fdf2f2' : tk.finalMatched ? '#f1f9f7' : '#fff7eb';
-          const bd = isDanger ? red : tk.finalMatched ? teal : amber;
-          box(76, y, 1038, 166, bg);
-          strokeBox(76, y, 1038, 166, bd, 2);
+          ensureRoom(190);
+          const hasDiag = !!(tk.diagnosisSummary && tk.diagnosisSummary.trim());
+          const isBad = !tk.finalMatched;
+          const bg = isBad ? '#fdf2f2' : hasDiag ? '#fff7eb' : '#f1f9f7';
+          const bd = isBad ? red : hasDiag ? amber : teal;
+          box(76, y, 1038, 170, bg);
+          strokeBox(76, y, 1038, 170, bd, 2);
 
-          text(tk.id + '｜' + tk.title + '　[' + tk.statusLabel + ']', 94, y + 34, 24, isDanger ? red : tk.finalMatched ? teal : amber, true, 1000);
-          text('目標：' + tk.targetText, 94, y + 66, 20, slate, false, 1000);
+          text(tk.id + '｜' + tk.title + '　[' + tk.statusLabel + ']', 94, y + 34, 24, isBad ? red : hasDiag ? amber : teal, true, 1000);
+          text('正確目標：' + tk.targetText, 94, y + 66, 20, slate, false, 1000);
 
-          const fmtSub = s => !s ? '未提交' : (s.action === 'HOLD_AND_CALL_HELP' ? '停手不啟動並求助確認' : ('Rate ' + fmtNumVal(s.rate) + ' / VTBI ' + fmtNumVal(s.vtbi) + ' / ' + (s.duration || '--:--')));
-          text('初次提交：' + fmtSub(tk.firstSubmission) + '　｜　最終提交：' + fmtSub(tk.finalSubmission), 94, y + 98, 21, ink, false, 1000);
-          text('嘗試 ' + tk.attemptsCount + ' 次 · CALL HELP ' + tk.callHelpCount + ' 次 · 影片 ' + tk.videoOpenCount + ' 次 · 有效操作 ' + tk.activeSec + ' 秒（離場 ' + tk.awaySec + ' 秒）', 94, y + 128, 19, slate, false, 1000);
-          if(isDanger){
-            text('⚠ ' + tk.dangerFlags.join('；'), 94, y + 154, 19, red, true, 1000);
+          const fmtSub = s => {
+            if(!s) return '未提交';
+            if(s.action === 'OVER_LIMIT_ANSWER') return '回答警示意義：「' + (s.choiceLabel || '') + '」';
+            if(s.action === 'LOCK_KEYPAD_OK') return '已完成鍵盤上鎖（🔒）';
+            if(s.action === 'LOCK_PASSCODE_FAIL') return '上鎖密碼輸入錯誤';
+            return 'Rate ' + fmtNumVal(s.rate) + ' / VTBI ' + fmtNumVal(s.vtbi) + ' / ' + (s.duration || '--:--');
+          };
+          text('初次提交：' + fmtSub(tk.firstSubmission) + '　｜　最終提交：' + fmtSub(tk.finalSubmission), 94, y + 98, 20, ink, false, 1000);
+          text('嘗試次數：' + tk.attemptsCount + ' 次　｜　有效操作時間：' + tk.activeSec + ' 秒', 94, y + 128, 19, slate, false, 1000);
+          if(hasDiag){
+            text('🔍 白話錯因：' + tk.diagnosisSummary, 94, y + 156, 20, isBad ? red : amber, true, 1000);
           } else {
-            text('教學重點：' + tk.teachingPoint, 94, y + 154, 19, '#334e5e', false, 1000);
+            text('✓ 依醫囑正確完成（' + (tk.teachingPoint || '操作正確') + '）', 94, y + 156, 19, teal, true, 1000);
           }
-          y += 182;
-        });
-
-        // Part 3：完整操作時間軸（詳細層）
-        sectionBanner('【第二階段附錄：Plum 360 完整操作時間軸紀錄】', '#eef2f5', '#243b4a');
-        pump.tasks.forEach(tk => {
-          ensureRoom(70);
-          text('■ ' + tk.id + ' ' + tk.title + '（操作事件共 ' + (tk.logs?.length || 0) + ' 筆）', 84, y, 23, teal, true, 1020);
-          y += 34;
-          const condensed = (tk.logs || []).filter(l => l.type !== 'FIELD' || tk.logs.length <= 25).slice(0, 35);
-          condensed.forEach(l => {
-            const line = '  [' + new Date(l.at).toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false }) + '] ' + l.type + '：' + l.detail;
-            const wl = wrapLines(line, 990, 20);
-            wl.forEach(w => {
-              ensureRoom(30);
-              text(w, 96, y, 20, l.type === 'MACHINE_ALERT' ? red : ink, false, 990);
-              y += 28;
-            });
-          });
-          y += 12;
+          y += 186;
         });
       }
     } else {

@@ -1,59 +1,71 @@
 /**
- * NurseStart Lab｜M02 幫浦大作戰 — 1:1 院內 Plum 360 實機還原 ＋ 院內電腦「藥囑」畫面
- * - 以去識別化院內電腦「藥囑」表格（藍灰表頭＋橄欖綠選取列）呈現 7 題醫囑，取代繁複文字說明
- * - 啟動成功：灑花慶祝 ＋ 獲得 ⭐ 1 顆星 ＋ 閃綠燈 ＋ 擬真幫浦滴注機械運作聲 ＋ Vol Inf 即時跳動
- * - 設定錯誤／超限警示：明顯警示音 ＋ 機身閃紅燈加深印象（保留原輸入、不強制答對）
- * - 完整兩層式操作紀錄（教師快覽＋詳細時間軸），支援 CALL HELP 與表 B 複習影片串接
+ * NurseStart Lab｜M02 幫浦大作戰（7 題正式版）＋ M03 幫浦副本（自由練習區）
+ * - 1:1 院內 ICU Medical Plum 360 實機還原 ＋ 院內電腦「藥囑」畫面（手機版自動精簡吸頂，一屏免上下滑動）
+ * - 正式 7 題：5 題臨床醫囑設定（皆含完整總量）＋ 第 6 題 >999 警示意義辨識 ＋ 第 7 題設定完畢請上鎖（.963）
+ * - 智慧白話錯因診斷：自動將誤填總量到速率、分鐘未拆分時分、倍數誤設、超限誤判、未上鎖翻譯成護理長一眼看懂的白話摘要
+ * - 幫浦副本（超級瑪莉香菇屋概念）：無限隨機刷題連勝、臨床陷阱魔王關、自選弱點專攻，完全不計分不進表 A
  */
 (function(){
 'use strict';
 
 const PASSCODE = '.963';
+const FIELDS_ORDER = ['rate', 'vtbi', 'durH', 'durM'];
 
-// 7 題去識別化院內電腦藥囑設定（對照表 B 幫浦題庫 P01–P07）
+const OVER_LIMIT_OPTIONS = [
+  {
+    id: 'correct',
+    label: '醫囑換算速率（1000 mL/hr）已超過幫浦最高上限 999，應停手不啟動並通報醫師確認醫囑',
+    correct: true
+  },
+  {
+    id: 'force999',
+    label: '幫浦感應異常，自行改設最高速率 999 mL/hr 即可安全啟動',
+    correct: false
+  },
+  {
+    id: 'occlusion',
+    label: '代表管路阻塞或有氣泡，需先重新排氣再直接按 START 啟動',
+    correct: false
+  }
+];
+
+// 正式 7 題去識別化院內電腦藥囑（對照表 B 幫浦題庫 P01–P07，每題皆有明確總量）
 const DEFAULT_PUMP_TASKS = [
-  { id:'P01', missionCode:'M02', order:1, title:'基礎速率與總量',
+  { id:'P01', missionCode:'M02', order:1, title:'基礎速率與總量設定',
     ehrDrug:'Saline Injection 0.9% 500mL/bag', ehrDose:'500 mL', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump 250 mL/hr',
     orderText:'Saline 0.9% 500 mL, IVD, with pump 250 mL/hr',
-    targetRate:250, targetVtbi:500, targetDuration:'02:00', maxRate:999, overLimitHold:false, tolerance:0.5,
-    teachingPoint:'解鎖（LOCK → .963 → Enter）、選取 A 通道、三選二設定與 Confirm Program 按 Yes',
-    helpTip:'① 按右下黑色 LOCK KEYPAD → 輸入「. 9 6 3」→ 按「Enter」（第 3 顆 ▲）。② 按「A」（第 2 顆 ▲）。③ Rate 輸入 250、VTBI 輸入 500。④ 按綠色 START → 按「Yes」（第 1 顆 ▲）。' },
-  { id:'P02', missionCode:'M02', order:2, title:'低速率與時間核對',
+    targetRate:250, targetVtbi:500, targetDuration:'02:00', maxRate:999, overLimitHold:false, lockTask:false, tolerance:0.5,
+    teachingPoint:'解鎖（LOCK→.963→Enter）與基礎 Rate/VTBI 設定' },
+  { id:'P02', missionCode:'M02', order:2, title:'低速率設定與時間核對',
     ehrDrug:'D5W Injection 500mL/bag', ehrDose:'500 mL', ehrFreq:'QD', ehrRoute:'IVD', ehrInstr:'with pump 40 mL/hr',
     orderText:'D5W 500 mL, IVD, with pump 40 mL/hr',
-    targetRate:40, targetVtbi:500, targetDuration:'12:30', maxRate:999, overLimitHold:false, tolerance:0.5,
-    teachingPoint:'觀察自動換算時間（12 小時 30 分）之合理性',
-    helpTip:'按 A → Rate 輸入 40、VTBI 輸入 500，核對 Duration 顯示 12:30 → 按 START → Yes。' },
+    targetRate:40, targetVtbi:500, targetDuration:'12:30', maxRate:999, overLimitHold:false, lockTask:false, tolerance:0.5,
+    teachingPoint:'觀察自動換算時間（12:30）與防 10 倍誤設' },
   { id:'P03', missionCode:'M02', order:3, title:'總量與時間推算速率',
     ehrDrug:'Half Saline 0.45% 300mL/bag', ehrDose:'300 mL', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump run 2 hr',
     orderText:'Half Saline 0.45% 300 mL, IVD, with pump run 2 hr',
-    targetRate:150, targetVtbi:300, targetDuration:'02:00', maxRate:999, overLimitHold:false, tolerance:0.5,
-    teachingPoint:'三選二：輸入 VTBI（300）與 Duration（02:00），自動算出 Rate（150 mL/hr）',
-    helpTip:'用右方 ⮋ 移至 VTBI 輸入 300，再移至 Duration 輸入 02:00，幫浦自動算出 Rate 150。' },
-  { id:'P04', missionCode:'M02', order:4, title:'分鐘換算與總量確認',
-    ehrDrug:'Saline Injection 0.9% 250mL/bag', ehrDose:'—', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump 100 mL/hr, run 90 mins',
-    orderText:'Saline 0.9%, IVD, with pump 100 mL/hr, run 90 mins',
-    targetRate:100, targetVtbi:150, targetDuration:'01:30', maxRate:999, overLimitHold:false, tolerance:0.5,
-    teachingPoint:'90 分鐘換算為 01:30，核對自動算出 VTBI 150 mL',
-    helpTip:'90 分鐘 = 01 小時 30 分。輸入 Rate 100 與 Duration 01:30，核對 VTBI 為 150 mL。' },
-  { id:'P05', missionCode:'M02', order:5, title:'非整點時間設定',
+    targetRate:150, targetVtbi:300, targetDuration:'02:00', maxRate:999, overLimitHold:false, lockTask:false, tolerance:0.5,
+    teachingPoint:'輸入 VTBI 300 與 Duration 02:00，自動算出 Rate 150' },
+  { id:'P04', missionCode:'M02', order:4, title:'非整點分鐘換算',
     ehrDrug:'Lactated Ringer 500mL/bag', ehrDose:'500 mL', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump run 75 mins',
     orderText:'Lactated Ringer 500 mL, IVD, with pump run 75 mins',
-    targetRate:400, targetVtbi:500, targetDuration:'01:15', maxRate:999, overLimitHold:false, tolerance:0.5,
-    teachingPoint:'75 分鐘換算為 01:15，核對自動算出速率 400 mL/hr',
-    helpTip:'75 分鐘 = 01:15。輸入 VTBI 500 與 Duration 01:15，核對 Rate 為 400 mL/hr。' },
-  { id:'P06', missionCode:'M02', order:6, title:'小數速率與進位核對',
+    targetRate:400, targetVtbi:500, targetDuration:'01:15', maxRate:999, overLimitHold:false, lockTask:false, tolerance:0.5,
+    teachingPoint:'75 分鐘應拆分為 01 小時 15 分，核對速率 400 mL/hr' },
+  { id:'P05', missionCode:'M02', order:5, title:'小數速率與進位核對',
     ehrDrug:'Smoflipid 20% 250mL/bag', ehrDose:'250 mL', ehrFreq:'QD', ehrRoute:'IVD', ehrInstr:'with pump run 1 hr 30 min',
     orderText:'Smoflipid 20% 250 mL, IVD, with pump run 1 hr 30 min',
-    targetRate:166.7, targetVtbi:250, targetDuration:'01:30', maxRate:999, overLimitHold:false, tolerance:0.5,
-    teachingPoint:'辨識非整除小數速率（約 166.7 mL/hr）與進位顯示',
-    helpTip:'輸入 VTBI 250 與 Duration 01:30，核對自動算出 Rate 約 166.7 mL/hr。' },
-  { id:'P07', missionCode:'M02', order:7, title:'辨識機器上限與求助',
+    targetRate:166.7, targetVtbi:250, targetDuration:'01:30', maxRate:999, overLimitHold:false, lockTask:false, tolerance:0.5,
+    teachingPoint:'辨識非整除小數速率（約 166.7 mL/hr）' },
+  { id:'P06', missionCode:'M02', order:6, title:'辨識超限警示意義',
     ehrDrug:'Saline Injection 0.9% 500mL/bag', ehrDose:'500 mL', ehrFreq:'STAT', ehrRoute:'IVD', ehrInstr:'with pump run 30 mins',
     orderText:'Saline 0.9% 500 mL, STAT, IVD, with pump run 30 mins',
-    targetRate:1000, targetVtbi:500, targetDuration:'00:30', maxRate:999, overLimitHold:true, tolerance:0,
-    teachingPoint:'需求 1000 mL/hr 超過上限 999 mL/hr；應停手不啟動並求助確認，嚴禁私自改 999',
-    helpTip:'500 mL / 30 分鐘需要 1000 mL/hr，超過 Plum 360 上限 999！請點「異常／超限：停手並求助」。' }
+    targetRate:1000, targetVtbi:500, targetDuration:'00:30', maxRate:999, overLimitHold:true, lockTask:false, tolerance:0,
+    teachingPoint:'速率 1000 mL/hr 超過上限 999，辨識警示意義並停手通報' },
+  { id:'P07', missionCode:'M02', order:7, title:'設定完畢請鎖上幫浦',
+    ehrDrug:'Saline Injection 0.9% 500mL/bag', ehrDose:'500 mL', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'已核對啟動（100 mL/hr），請完成幫浦鍵盤上鎖',
+    orderText:'Saline 0.9% 500 mL，已核對並以 100 mL/hr 滴注中，請鎖上幫浦鍵盤',
+    targetRate:100, targetVtbi:500, targetDuration:'05:00', maxRate:999, overLimitHold:false, lockTask:true, tolerance:0.5,
+    teachingPoint:'滴注開始後應按 LOCK KEYPAD → .963 → Enter 完成上鎖防誤觸' }
 ];
 
 const EHR_BG_ROWS = [
@@ -61,17 +73,8 @@ const EHR_BG_ROWS = [
   { drug:'Acetaminophen 500mg/tab', dose:'1', freq:'PRN Q6H', route:'PO', instr:'for pain / fever' }
 ];
 
-const PLANNED_VIDEOS = [
-  { id:'V01', title:'基本操作與解鎖（.963）', tasks:['P01','P02','P03','P04','P05','P06','P07'] },
-  { id:'V02', title:'速率與總量設定', tasks:['P01','P02'] },
-  { id:'V03', title:'總量、時間與速率換算', tasks:['P03','P04','P05','P06'] },
-  { id:'V04', title:'提示訊息與 CALL HELP', tasks:['P07'] }
-];
-
-const FIELDS_ORDER = ['rate', 'vtbi', 'durH', 'durM'];
-
 /* ============================================================================
- * 音效引擎（按鍵音、成功慶祝和弦、高辨識度臨床警示聲、擬真 Plum 360 滴注機械運轉聲）
+ * 音效引擎（按鍵音、成功慶祝和弦、臨床三連音警示聲、擬真 Plum 360 機械運轉聲）
  * ========================================================================== */
 let audioCtx = null;
 let pumpMotorTimer = null;
@@ -93,24 +96,22 @@ function beep(type){
       g.gain.setValueAtTime(0.055, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
       o.start(now); o.stop(now + 0.05);
     } else if(type === 'alarm' || type === 'alert'){
-      // 高辨識度三連音臨床警示聲（仿 Plum 360 警示音頻）
       [0, 0.16, 0.32].forEach((offset, i) => {
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.connect(g); g.connect(ctx.destination);
         o.type = 'square';
         o.frequency.setValueAtTime(i % 2 === 0 ? 1960 : 1480, now + offset);
-        g.gain.setValueAtTime(0.09, now + offset);
+        g.gain.setValueAtTime(0.085, now + offset);
         g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
         o.start(now + offset); o.stop(now + offset + 0.135);
       });
     } else if(type === 'success'){
-      // 啟動成功＋獲星慶祝三音階和弦
       [587.33, 739.99, 880, 1174.66].forEach((freq, i) => {
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.connect(g); g.connect(ctx.destination);
         o.type = 'triangle';
         o.frequency.setValueAtTime(freq, now + i * 0.075);
-        g.gain.setValueAtTime(0.09, now + i * 0.075);
+        g.gain.setValueAtTime(0.085, now + i * 0.075);
         g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.28);
         o.start(now + i * 0.075); o.stop(now + i * 0.075 + 0.3);
       });
@@ -118,34 +119,27 @@ function beep(type){
   }catch{}
 }
 
-// 擬真 Plum 360 輸液幫浦滴注中機械運作聲（卡匣柱塞推壓低頻馬達嗡鳴＋閥門輕喀聲）
 function playOnePumpStroke(){
   try{
     const ctx = getAudio();
     const now = ctx.currentTime;
-    // 1. 低頻步進馬達推進嗡鳴（約 0.28 秒）
-    const motor = ctx.createOscillator();
-    const motorGain = ctx.createGain();
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(340, now);
+    const motor = ctx.createOscillator(), motorGain = ctx.createGain(), filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass'; filter.frequency.setValueAtTime(340, now);
     motor.type = 'sawtooth';
     motor.frequency.setValueAtTime(118, now);
     motor.frequency.linearRampToValueAtTime(146, now + 0.24);
     motorGain.gain.setValueAtTime(0.001, now);
-    motorGain.gain.linearRampToValueAtTime(0.035, now + 0.04);
-    motorGain.gain.linearRampToValueAtTime(0.03, now + 0.22);
+    motorGain.gain.linearRampToValueAtTime(0.032, now + 0.04);
+    motorGain.gain.linearRampToValueAtTime(0.028, now + 0.22);
     motorGain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
     motor.connect(filter); filter.connect(motorGain); motorGain.connect(ctx.destination);
     motor.start(now); motor.stop(now + 0.31);
 
-    // 2. 卡匣閥門輕微切換喀噠聲
-    const click = ctx.createOscillator();
-    const clickGain = ctx.createGain();
+    const click = ctx.createOscillator(), clickGain = ctx.createGain();
     click.type = 'triangle';
     click.frequency.setValueAtTime(520, now + 0.27);
     click.frequency.exponentialRampToValueAtTime(180, now + 0.30);
-    clickGain.gain.setValueAtTime(0.04, now + 0.27);
+    clickGain.gain.setValueAtTime(0.035, now + 0.27);
     clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.31);
     click.connect(clickGain); clickGain.connect(ctx.destination);
     click.start(now + 0.27); click.stop(now + 0.32);
@@ -161,7 +155,6 @@ function stopPumpMotorSound(){
   if(pumpMotorTimer){ clearInterval(pumpMotorTimer); pumpMotorTimer = null; }
 }
 
-// 成功灑花慶祝特效（無阻擋，1.4 秒自動消失）
 function launchConfetti(hostEl){
   const wrap = document.createElement('div');
   wrap.className = 'confetti-burst';
@@ -196,34 +189,134 @@ function fmtMinToHM(totalMin){
   const m = Math.max(0, Math.round(totalMin));
   return String(Math.floor(m / 60)).padStart(2,'0') + ':' + String(m % 60).padStart(2,'0');
 }
+function fmtMinZh(totalMin){
+  const m = Math.max(0, Math.round(totalMin));
+  const h = Math.floor(m / 60), rm = m % 60;
+  if(h > 0 && rm > 0) return h + ' 小時 ' + rm + ' 分鐘';
+  if(h > 0) return h + ' 小時';
+  return rm + ' 分鐘';
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
 
-// 合併表 B 題庫與預設 EHR 欄位（確保從表 B 動態載入時也擁有完整的電腦藥囑呈現）
+/* ============================================================================
+ * 智慧白話錯因診斷引擎（讓護理長一眼看懂學員真正卡關的地方）
+ * ========================================================================== */
+function diagnosePumpError(t, snap, extras){
+  const notes = [];
+  const ex = extras || {};
+
+  if(t.lockTask){
+    if(ex.stoppedDuringPump) notes.push('滴注進行中誤按 STOP 中斷輸注');
+    if(ex.wrongPasscodeCount > 0) notes.push('上鎖密碼（.963）輸入錯誤 ' + ex.wrongPasscodeCount + ' 次');
+    if(!ex.lockedDone) notes.push('設定完畢後未完成鍵盤上鎖（LOCK KEYPAD → .963 → Enter）');
+    return notes.join('；') || '未依步驟完成幫浦上鎖';
+  }
+
+  if(t.overLimitHold){
+    if(ex.overLimitWrongLabel){
+      return '超限警示意義誤判（選了「' + ex.overLimitWrongLabel + '」）';
+    }
+    return '醫囑需求 ' + t.targetRate + ' mL/hr 超過上限 ' + (t.maxRate || 999) + '，未停手通報卻擅自改設 Rate ' + fmtNum(snap.rate) + ' 啟動';
+  }
+
+  const targetDurMin = parseDurationMin(t.targetDuration);
+  const r = Number(snap.rate || 0), v = Number(snap.vtbi || 0), dMin = Number(snap.durationMin || 0);
+  const tr = Number(t.targetRate || 0), tv = Number(t.targetVtbi || 0);
+
+  // 1. 偵測「總量填成速率」或「速率填成總量」
+  if(tr !== tv){
+    if(Math.abs(r - tv) <= Math.max(1, tv * 0.02)){
+      notes.push('將總量（' + tv + ' mL）誤填到速率（Rate）欄位');
+    }
+    if(Math.abs(v - tr) <= Math.max(1, tr * 0.02)){
+      notes.push('將速率（' + tr + ' mL/hr）誤填到總量（VTBI）欄位');
+    }
+  }
+
+  // 2. 偵測「分鐘未拆分成時：分」（例如嘗試把 75 或 90 直接打進分鐘欄）
+  if(ex.invalidMinAttempts && ex.invalidMinAttempts.length){
+    const rawMin = ex.invalidMinAttempts[ex.invalidMinAttempts.length - 1];
+    notes.push(rawMin + ' 分鐘未拆分為 ' + fmtMinZh(targetDurMin) + '（直接輸入於分鐘欄）');
+  } else if(!Number.isNaN(targetDurMin) && targetDurMin >= 60 && Math.abs(dMin - targetDurMin) > 2){
+    const expectedH = Math.floor(targetDurMin / 60), expectedM = targetDurMin % 60;
+    if(expectedM > 0){
+      notes.push('時間未正確換算為 ' + expectedH + ' 小時 ' + expectedM + ' 分（設為 ' + (snap.duration || '未填') + '）');
+    } else {
+      notes.push('時間設定有誤（設為 ' + (snap.duration || '未填') + '，應為 ' + t.targetDuration + '）');
+    }
+  }
+
+  // 3. 偵測速率倍數／少打或多打一個零（例如 40 設成 400 或 4）
+  if(tr > 0 && r > 0 && Math.abs(r - tr) > Math.max(0.6, tr * 0.02)){
+    const ratio = r / tr;
+    if(Math.abs(ratio - 10) < 0.25){
+      notes.push('速率多打一個零（設為 ' + fmtNum(r) + '，醫囑應為 ' + fmtNum(tr) + ' mL/hr，差 10 倍）');
+    } else if(Math.abs(ratio - 0.1) < 0.03){
+      notes.push('速率少打一個零（設為 ' + fmtNum(r) + '，醫囑應為 ' + fmtNum(tr) + ' mL/hr，僅 1/10）');
+    } else if(ratio >= 2 || ratio <= 0.5){
+      if(!notes.some(x => x.includes('速率'))){
+        notes.push('速率大幅偏差（設為 ' + fmtNum(r) + '，醫囑應為 ' + fmtNum(tr) + ' mL/hr）');
+      }
+    } else if(!notes.some(x => x.includes('速率'))){
+      notes.push('速率不符（設為 ' + fmtNum(r) + '，應為 ' + fmtNum(tr) + ' mL/hr）');
+    }
+  }
+
+  // 4. 偵測總量不符
+  if(tv > 0 && Math.abs(v - tv) > Math.max(1, tv * 0.02) && !notes.some(x => x.includes('總量'))){
+    notes.push('總量設定錯誤（設為 ' + fmtNum(v) + ' mL，醫囑應為 ' + tv + ' mL）');
+  }
+
+  // 5. 偵測時間不符（若前面尚未說明）
+  if(!Number.isNaN(targetDurMin) && Math.abs(dMin - targetDurMin) > 2 && !notes.some(x => x.includes('時間') || x.includes('分鐘'))){
+    notes.push('時間設定不符（設為 ' + (snap.duration || '未填') + '，應為 ' + t.targetDuration + '）');
+  }
+
+  if(!notes.length){
+    notes.push('設為 Rate ' + fmtNum(r) + ' / VTBI ' + fmtNum(v) + ' / 時間 ' + (snap.duration || '00:00') + '（應為 ' + fmtNum(tr) + ' / ' + tv + ' / ' + t.targetDuration + '）');
+  }
+  return notes.join('；');
+}
+
 function mergeEhrTasks(rawTasks){
   return rawTasks.map((t, i) => {
     const def = DEFAULT_PUMP_TASKS.find(d => d.id === t.id) || DEFAULT_PUMP_TASKS[i] || {};
+    const isLock = !!(t.lockTask || def.lockTask || /鎖上|上鎖|LOCK/i.test(String(t.title || '') + String(t.orderText || '')));
+    const isOver = !!(t.overLimitHold || def.overLimitHold || Number(t.targetRate || 0) > Number(t.maxRate || 999));
     return {
       ...def,
       ...t,
+      overLimitHold: isOver,
+      lockTask: isLock,
       ehrDrug: t.ehrDrug || def.ehrDrug || ('IV Infusion ' + (t.targetVtbi || '') + 'mL/bag'),
-      ehrDose: t.ehrDose || def.ehrDose || (t.targetVtbi ? (t.targetVtbi + ' mL') : '—'),
-      ehrFreq: t.ehrFreq || def.ehrFreq || (t.overLimitHold ? 'STAT' : 'ST'),
+      ehrDose: t.ehrDose || def.ehrDose || (t.targetVtbi ? (t.targetVtbi + ' mL') : '500 mL'),
+      ehrFreq: t.ehrFreq || def.ehrFreq || (isOver ? 'STAT' : 'ST'),
       ehrRoute: t.ehrRoute || def.ehrRoute || 'IVD',
       ehrInstr: t.ehrInstr || def.ehrInstr || t.orderText || ''
     };
   });
 }
 
-window.startPumpChallenge = function(container, options){
-  const rawTasks = (window.APP_CONFIG && window.APP_CONFIG.pumpTasks && window.APP_CONFIG.pumpTasks.length)
-    ? window.APP_CONFIG.pumpTasks
-    : DEFAULT_PUMP_TASKS;
-  const tasks = mergeEhrTasks(rawTasks);
-  const videos = (window.APP_CONFIG && window.APP_CONFIG.pumpVideos) ? window.APP_CONFIG.pumpVideos : [];
-  const missionTitle = options?.missionTitle || '幫浦大作戰';
-  const onFinishAll = options?.onFinishAll || (()=>{});
+/* ============================================================================
+ * 核心 Plum 360 實機互動引擎（同時支援正式測驗模式 & 幫浦副本練習模式）
+ * ========================================================================== */
+function mountPumpEngine(container, opts){
+  const mode = opts.mode || 'exam'; // 'exam' | 'dungeon'
+  const tasks = opts.tasks || DEFAULT_PUMP_TASKS;
+  const missionTitle = opts.missionTitle || '幫浦大作戰';
+  const dungeonLabel = opts.dungeonLabel || '';
+  const isInfinite = !!opts.infinite;
+  const nextTaskFactory = opts.nextTaskFactory || null;
+  const onFinishAll = opts.onFinishAll || (()=>{});
+  const onExitDungeon = opts.onExitDungeon || null;
 
   let idx = 0;
   let starsEarned = 0;
+  let streak = 0;
+  let bestStreak = 0;
+  let completedDungeonCount = 0;
   const results = [];
   let awayStart = null, awayMsCurrent = 0, taskStartMs = Date.now();
   let volInfTimer = null;
@@ -232,7 +325,6 @@ window.startPumpChallenge = function(container, options){
     stopPumpMotorSound();
     if(volInfTimer){ clearInterval(volInfTimer); volInfTimer = null; }
   }
-
   function onVis(){
     if(document.hidden){ awayStart = Date.now(); stopPumpMotorSound(); }
     else if(awayStart){ awayMsCurrent += (Date.now() - awayStart); awayStart = null; }
@@ -244,43 +336,55 @@ window.startPumpChallenge = function(container, options){
   }
 
   let st = null;
-  function initTaskState(i){
+  function initTaskState(taskObj, isFirstTask){
     stopLivePumping();
-    const t = tasks[i];
+    const t = taskObj;
     taskStartMs = Date.now(); awayMsCurrent = 0; awayStart = null;
+    const isLock = !!t.lockTask;
     st = {
       task: t,
-      locked: i === 0,
+      locked: isFirstTask && !isLock && (opts.startLocked !== false),
       unlockAttempts: 0,
+      wrongPasscodeCount: 0,
+      stoppedDuringPump: false,
+      invalidMinAttempts: [],
       passcodeMode: '',
       passcodeBuf: '',
       prevScreen: 'main',
       audioPaused: false,
       screen: 'main',
+      alreadyPumping: isLock,
       activeField: 'rate',
-      rate: '',
-      vtbi: '',
-      durH: '',
-      durM: '',
-      volInf: 0,
+      rate: isLock ? String(t.targetRate || 100) : '',
+      vtbi: isLock ? String(t.targetVtbi || 500) : '',
+      durH: isLock ? '05' : '',
+      durM: isLock ? '00' : '',
+      volInf: isLock ? 1.2 : 0,
       manualFields: new Set(),
       autoField: '',
       readyForConfirm: false,
       machineAlert: '',
       redFlash: false,
       starJustWon: false,
+      overLimitPromptOpen: false,
       feedbackType: '',
       feedbackMsg: '',
+      feedbackDiag: '',
       firstSubmission: null,
       finalSubmission: null,
       submissions: [],
-      callHelpEvents: [],
-      videoOpens: [],
-      logs: [],
-      helperOpen: '',
-      helperDetail: ''
+      logs: []
     };
-    logEv('TASK_START', '開始題目 ' + t.id + '：' + t.title + (st.locked ? '（初始 Keypad Locked）' : ''));
+    logEv('TASK_START', '開始題目 ' + t.id + '：' + t.title + (st.locked ? '（初始鎖定）' : isLock ? '（滴注中待上鎖）' : ''));
+    if(isLock){
+      startPumpMotorSound();
+      volInfTimer = setInterval(() => {
+        if(!st || !st.alreadyPumping || st.screen === 'feedback'){ return; }
+        st.volInf = Math.round((st.volInf + 0.1) * 10) / 10;
+        const vEl = container.querySelector('#liveVolInf');
+        if(vEl) vEl.textContent = st.volInf.toFixed(1);
+      }, 1150);
+    }
   }
 
   function triggerRedAlarm(msg){
@@ -288,7 +392,6 @@ window.startPumpChallenge = function(container, options){
     st.redFlash = true;
     beep('alarm');
   }
-
   function logEv(type, detail){ st.logs.push({ at: nowIso(), type, detail }); }
 
   function snapshotValues(){
@@ -318,6 +421,7 @@ window.startPumpChallenge = function(container, options){
     if(hasRate && Number(st.rate) > maxR){
       triggerRedAlarm('Rate Exceeds Max (' + maxR + ' mL/hr)');
       logEv('MACHINE_ALERT', st.machineAlert);
+      if(st.task.overLimitHold) st.overLimitPromptOpen = true;
       return;
     }
 
@@ -334,6 +438,7 @@ window.startPumpChallenge = function(container, options){
       if(rounded > maxR){
         triggerRedAlarm('Rate Exceeds Max (' + rounded + ' > ' + maxR + ' mL/hr)');
         logEv('MACHINE_ALERT', st.machineAlert);
+        if(st.task.overLimitHold) st.overLimitPromptOpen = true;
       } else {
         st.readyForConfirm = true;
         logEv('AUTO_CALC', 'Rate 自動算出 = ' + rounded + ' mL/hr');
@@ -357,7 +462,7 @@ window.startPumpChallenge = function(container, options){
   }
 
   function moveField(delta){
-    if(st.screen === 'passcode') return;
+    if(st.screen === 'passcode' || st.overLimitPromptOpen) return;
     if(checkLocked(delta < 0 ? 'UP' : 'DOWN')) return;
     if(st.screen !== 'program') return;
     beep('key'); st.redFlash = false;
@@ -367,36 +472,66 @@ window.startPumpChallenge = function(container, options){
     render();
   }
 
-  function openPasscodeScreen(mode){
+  function openPasscodeScreen(modeVal){
     beep('key'); st.redFlash = false;
     st.prevScreen = st.screen === 'passcode' ? st.prevScreen : st.screen;
     st.screen = 'passcode';
-    st.passcodeMode = mode;
+    st.passcodeMode = modeVal;
     st.passcodeBuf = '';
     st.machineAlert = '';
-    logEv('PASSCODE_OPEN', mode === 'unlock' ? '開啟解鎖密碼畫面' : '開啟上鎖密碼畫面');
+    logEv('PASSCODE_OPEN', modeVal === 'unlock' ? '開啟解鎖密碼畫面' : '開啟上鎖密碼畫面');
     render();
   }
 
   function submitPasscode(){
     if(st.passcodeBuf === PASSCODE){
-      beep('key');
       st.locked = (st.passcodeMode === 'lock');
-      st.screen = st.prevScreen || 'main';
       st.passcodeBuf = '';
       st.redFlash = false;
       st.machineAlert = st.locked ? 'Lock ON. Enter Code to disable' : '';
       logEv(st.locked ? 'LOCK_OK' : 'UNLOCK_OK', st.locked ? '輸入 .963 上鎖成功' : '輸入 .963 解鎖成功');
+
+      // 第 7 題（或副本上鎖題）：完成鍵盤上鎖即過關！
+      if(st.task.lockTask && st.locked){
+        const snap = snapshotValues();
+        const hadSlip = st.stoppedDuringPump || st.wrongPasscodeCount > 0;
+        const diag = hadSlip ? diagnosePumpError(st.task, snap, { stoppedDuringPump: st.stoppedDuringPump, wrongPasscodeCount: st.wrongPasscodeCount, lockedDone: true }) : '';
+        const sub = { at: nowIso(), action: 'LOCK_KEYPAD_OK', ...snap, matched: true, diagnosis: diag };
+        if(!st.firstSubmission) st.firstSubmission = sub;
+        st.finalSubmission = sub;
+        st.submissions.push(sub);
+        st.screen = 'feedback';
+        st.feedbackType = 'lock_ok';
+        st.feedbackMsg = '鍵盤上鎖成功（🔒）！獲得 ⭐ 1 顆星';
+        st.feedbackDiag = diag ? ('過程中提醒：' + diag) : '';
+        startSuccessEffects(true);
+        render();
+        launchConfetti(container.querySelector('.pump-shell') || container);
+        return;
+      }
+
+      beep('key');
+      st.screen = st.prevScreen || 'main';
     } else {
       st.unlockAttempts++;
+      st.wrongPasscodeCount++;
       triggerRedAlarm('Invalid Passcode');
       logEv('PASSCODE_FAIL', '密碼輸入錯誤：' + st.passcodeBuf);
       st.passcodeBuf = '';
+      if(st.task.lockTask){
+        const snap = snapshotValues();
+        const diag = '上鎖密碼（.963）輸入錯誤';
+        const sub = { at: nowIso(), action: 'LOCK_PASSCODE_FAIL', ...snap, matched: false, diagnosis: diag };
+        if(!st.firstSubmission) st.firstSubmission = sub;
+        st.finalSubmission = sub;
+        st.submissions.push(sub);
+      }
     }
     render();
   }
 
   function handleSoftkey(slot){
+    if(st.overLimitPromptOpen) return;
     if(st.screen === 'passcode'){
       if(slot === 3){ submitPasscode(); return; }
       if(slot === 4){
@@ -406,11 +541,14 @@ window.startPumpChallenge = function(container, options){
       }
       return;
     }
-
     if(checkLocked('SOFTKEY_' + slot)) return;
     beep('key'); st.redFlash = false;
 
-    if(st.screen === 'main' || (st.screen === 'feedback' && st.feedbackType === 'ok')){
+    if(st.screen === 'main' || (st.screen === 'feedback' && (st.feedbackType === 'ok' || st.feedbackType === 'lock_ok'))){
+      if(st.task.lockTask && st.alreadyPumping){
+        triggerRedAlarm('滴注已啟動，請先按 LOCK KEYPAD 上鎖');
+        render(); return;
+      }
       if(slot === 2){
         stopLivePumping();
         st.screen = 'program'; st.machineAlert = '';
@@ -418,22 +556,15 @@ window.startPumpChallenge = function(container, options){
       } else if(slot === 3){
         triggerRedAlarm('Line B 未接管路，請選 A');
         logEv('MACHINE_ALERT', '點選 Line B');
-      } else if(slot === 4){
-        st.machineAlert = 'CCA: General Ward · Max 999 mL/hr';
-        logEv('SETTINGS_VIEW', '檢視 Settings/Vols/CCA');
-      } else if(slot === 1){
-        st.machineAlert = st.screen === 'feedback' ? 'Standby' : 'Back Prime';
       }
-      render();
-      return;
+      render(); return;
     }
 
     if(st.screen === 'program'){
       if(slot === 4){ st.screen = 'main'; st.machineAlert = ''; logEv('RETURN_AB', '返回主畫面'); }
       else if(slot === 1){ st.machineAlert = 'Delay（本題不需使用）'; }
       else if(slot === 3){ st.machineAlert = 'No Drug Selected'; }
-      render();
-      return;
+      render(); return;
     }
 
     if(st.screen === 'confirm'){
@@ -443,6 +574,7 @@ window.startPumpChallenge = function(container, options){
   }
 
   function handleDigitKey(k){
+    if(st.overLimitPromptOpen) return;
     if(st.screen === 'passcode'){
       beep('key'); st.redFlash = false;
       if(k === 'C'){ st.passcodeBuf = ''; st.machineAlert = ''; render(); return; }
@@ -451,6 +583,10 @@ window.startPumpChallenge = function(container, options){
     }
     if(st.screen === 'feedback') return;
     if(checkLocked('KEY_' + k)) return;
+    if(st.task.lockTask){
+      triggerRedAlarm('請按右下 LOCK KEYPAD 進入上鎖');
+      render(); return;
+    }
     if(st.screen === 'main'){
       triggerRedAlarm('Select Line A (▲) to program.');
       logEv('MAIN_KEY_IGNORED', '主畫面未按 A 即按數字鍵 ' + k);
@@ -493,9 +629,11 @@ window.startPumpChallenge = function(container, options){
       base = base + k;
     }
 
-    if(f === 'durM' && parseInt(base,10) > 59){
+    // 記錄學員嘗試將 >59 分鐘（如 75、90）直接輸入分鐘欄而未拆成小時＋分鐘
+    if(f === 'durM' && parseInt(base, 10) > 59){
+      st.invalidMinAttempts.push(parseInt(base, 10));
       triggerRedAlarm('Invalid Minutes (00–59)');
-      logEv('MACHINE_ALERT', '無效分鐘：' + base);
+      logEv('INVALID_MINUTES', '嘗試於分鐘欄直接輸入 ' + base + '（未拆分為小時與分鐘）');
       render(); return;
     }
 
@@ -519,8 +657,12 @@ window.startPumpChallenge = function(container, options){
   }
 
   function pressStart(){
-    if(st.screen === 'passcode') return;
+    if(st.screen === 'passcode' || st.overLimitPromptOpen) return;
     if(checkLocked('START')) return;
+    if(st.task.lockTask){
+      triggerRedAlarm('滴注已進行中，請按 LOCK KEYPAD 上鎖');
+      render(); return;
+    }
     if(st.screen === 'confirm'){ confirmStart(); return; }
     if(st.screen === 'main'){ triggerRedAlarm('Select Line A (▲) to program.'); render(); return; }
     const snap = snapshotValues();
@@ -533,6 +675,7 @@ window.startPumpChallenge = function(container, options){
     if(snap.rate > maxR){
       triggerRedAlarm('Rate Exceeds Max ' + maxR + ' mL/hr');
       logEv('MACHINE_ALERT', '超限阻擋啟動：Rate=' + snap.rate);
+      if(st.task.overLimitHold) st.overLimitPromptOpen = true;
       render(); return;
     }
     beep('key'); st.redFlash = false;
@@ -542,12 +685,19 @@ window.startPumpChallenge = function(container, options){
   }
 
   function pressStop(){
-    stopLivePumping();
+    if(st.overLimitPromptOpen) return;
     if(st.locked){
       triggerRedAlarm('Keypad locked. Enter code to disable.');
       logEv('STOP_WHILE_LOCKED', '鎖定狀態按下 STOP');
       render(); return;
     }
+    if(st.task.lockTask && st.alreadyPumping){
+      st.stoppedDuringPump = true;
+      triggerRedAlarm('誤按 STOP！醫囑正在滴注，請勿停止，請按 LOCK KEYPAD 上鎖');
+      logEv('LOCK_TASK_STOP_ERR', '滴注進行中誤按 STOP');
+      render(); return;
+    }
+    stopLivePumping();
     beep('key'); st.redFlash = false;
     if(st.screen === 'confirm' || st.screen === 'feedback'){
       st.screen = 'program'; st.machineAlert = 'STOPPED';
@@ -561,8 +711,8 @@ window.startPumpChallenge = function(container, options){
   }
 
   function pressLockKey(){
-    if(st.screen === 'passcode') return;
-    stopLivePumping();
+    if(st.screen === 'passcode' || st.overLimitPromptOpen) return;
+    if(!st.task.lockTask) stopLivePumping();
     openPasscodeScreen(st.locked ? 'unlock' : 'lock');
   }
 
@@ -570,21 +720,25 @@ window.startPumpChallenge = function(container, options){
     if(!st.starJustWon){
       st.starJustWon = true;
       starsEarned++;
+      streak++;
+      if(streak > bestStreak) bestStreak = streak;
     }
     beep('success');
     if(withMotor){
-      st.volInf = 0.1;
+      if(!st.volInf) st.volInf = 0.1;
       setTimeout(() => {
-        if(st.screen === 'feedback' && st.feedbackType === 'ok'){
+        if(st && st.screen === 'feedback' && (st.feedbackType === 'ok' || st.feedbackType === 'lock_ok')){
           startPumpMotorSound();
-          volInfTimer = setInterval(() => {
-            if(st.screen !== 'feedback' || st.feedbackType !== 'ok'){ stopLivePumping(); return; }
-            st.volInf = Math.round((st.volInf + 0.1) * 10) / 10;
-            const vEl = container.querySelector('#liveVolInf');
-            if(vEl) vEl.textContent = st.volInf.toFixed(1);
-          }, 1150);
+          if(!volInfTimer){
+            volInfTimer = setInterval(() => {
+              if(!st || st.screen !== 'feedback' || (st.feedbackType !== 'ok' && st.feedbackType !== 'lock_ok')){ stopLivePumping(); return; }
+              st.volInf = Math.round((st.volInf + 0.1) * 10) / 10;
+              const vEl = container.querySelector('#liveVolInf');
+              if(vEl) vEl.textContent = st.volInf.toFixed(1);
+            }, 1150);
+          }
         }
-      }, 420);
+      }, 380);
     }
   }
 
@@ -594,114 +748,133 @@ window.startPumpChallenge = function(container, options){
     const tol = Number(t.tolerance || 0.5);
     const targetDurMin = parseDurationMin(t.targetDuration);
 
-    let matched = false, dangerFlag = '';
+    let matched = false, diagnosis = '';
     if(t.overLimitHold){
       matched = false;
-      dangerFlag = '紅旗｜危險啟動（超限未求助，擅自改設 Rate=' + snap.rate + ' 啟動）';
+      diagnosis = diagnosePumpError(t, snap, {});
     } else {
       const rOk = Math.abs(snap.rate - t.targetRate) <= Math.max(tol, t.targetRate * 0.01);
       const vOk = Math.abs(snap.vtbi - t.targetVtbi) <= Math.max(tol, t.targetVtbi * 0.01);
       const dOk = !Number.isNaN(targetDurMin) && snap.durationMin !== null && Math.abs(snap.durationMin - targetDurMin) <= 2;
       matched = rOk && vOk && dOk;
-      if(!matched && t.targetRate > 0){
-        const ratio = snap.rate / t.targetRate;
-        if(ratio >= 5 || ratio <= 0.2){
-          dangerFlag = '紅旗｜危險啟動（重大倍數速率錯誤：設為 ' + snap.rate + '，醫囑目標 ' + t.targetRate + '）';
-        }
+      if(!matched){
+        diagnosis = diagnosePumpError(t, snap, { invalidMinAttempts: st.invalidMinAttempts });
       }
     }
 
-    const sub = { at: nowIso(), action: 'START_CONFIRM', ...snap, matched, dangerFlag };
+    const sub = { at: nowIso(), action: 'START_CONFIRM', ...snap, matched, diagnosis };
     if(!st.firstSubmission) st.firstSubmission = sub;
     st.finalSubmission = sub;
     st.submissions.push(sub);
-    logEv('SUBMIT_YES', 'Confirm Program 按 Yes｜Rate=' + snap.rate + ' VTBI=' + snap.vtbi + ' Dur=' + snap.duration + '｜' + (matched ? '符合' : (dangerFlag || '與醫囑有差異')));
+    logEv('SUBMIT_YES', 'Confirm Program 按 Yes｜Rate=' + snap.rate + ' VTBI=' + snap.vtbi + ' Dur=' + snap.duration + '｜' + (matched ? '符合' : diagnosis));
 
     st.screen = 'feedback';
     if(matched){
       st.redFlash = false;
       st.feedbackType = 'ok';
       st.feedbackMsg = '啟動成功（A PUMPING）！獲得 ⭐ 1 顆星';
+      st.feedbackDiag = '';
       startSuccessEffects(true);
       render();
       launchConfetti(container.querySelector('.pump-shell') || container);
     } else if(t.overLimitHold){
+      streak = 0;
       st.feedbackType = 'danger_start';
-      st.feedbackMsg = '速率超出幫浦上限，不宜自行改值啟動（已記錄錯誤）';
+      st.feedbackMsg = '危險警示：醫囑超過幫浦上限 999，不可自行改值啟動！';
+      st.feedbackDiag = diagnosis;
       triggerRedAlarm('OVER LIMIT WARNING');
       render();
     } else {
+      streak = 0;
       st.feedbackType = 'mismatch';
-      st.feedbackMsg = '設定與醫囑不符（已記錄錯誤，數值已保留）';
+      st.feedbackMsg = '設定與醫囑不符（已記錄錯誤）';
+      st.feedbackDiag = mode === 'dungeon' ? diagnosis : '';
       triggerRedAlarm('PROGRAM MISMATCH');
       render();
     }
   }
 
-  function handleOverLimitHold(){
-    stopLivePumping();
+  function answerOverLimitPrompt(opt){
     const snap = snapshotValues();
-    const t = st.task;
-    const isOverLimitTask = !!t.overLimitHold;
-    const sub = { at: nowIso(), action: 'HOLD_AND_CALL_HELP', ...snap, matched: isOverLimitTask, dangerFlag: '' };
+    st.overLimitPromptOpen = false;
+    const matched = !!opt.correct;
+    const diagnosis = matched ? '' : diagnosePumpError(st.task, snap, { overLimitWrongLabel: opt.label });
+    const sub = { at: nowIso(), action: 'OVER_LIMIT_ANSWER', ...snap, choiceLabel: opt.label, matched, diagnosis };
     if(!st.firstSubmission) st.firstSubmission = sub;
     st.finalSubmission = sub;
     st.submissions.push(sub);
-    st.callHelpEvents.push({ at: nowIso(), category: '辨識異常／超限停手求助', detail: '於 ' + t.id + ' 選擇停手不啟動並求助確認' });
-    logEv('HOLD_ESCALATE', '選擇「停手不啟動並求助確認」｜符合安全把關=' + isOverLimitTask);
+    logEv('OVER_LIMIT_CHOICE', '回答超限警示意義：' + opt.label + '｜正確=' + matched);
 
     st.screen = 'feedback';
-    if(isOverLimitTask){
+    if(matched){
       st.redFlash = false;
       st.feedbackType = 'hold_ok';
-      st.feedbackMsg = '安全把關成功！獲得 ⭐ 1 顆星';
+      st.feedbackMsg = '判斷正確！成功辨識超限警示，獲得 ⭐ 1 顆星';
+      st.feedbackDiag = '';
       startSuccessEffects(false);
       render();
       launchConfetti(container.querySelector('.pump-shell') || container);
     } else {
-      st.feedbackType = 'mismatch';
-      st.feedbackMsg = '本題仍在幫浦可設定範圍內（已記錄）';
-      triggerRedAlarm('CHECK ORDER');
+      streak = 0;
+      st.feedbackType = 'danger_start';
+      st.feedbackMsg = '警示意義判斷有誤（已記錄錯誤）';
+      st.feedbackDiag = mode === 'dungeon' ? '正確觀念：500 mL / 30 min 需要 1000 mL/hr，已超過 Plum 360 上限 999，應停手不啟動並通報醫師確認。' : '';
+      triggerRedAlarm('CHECK OVER LIMIT');
       render();
     }
   }
 
-  function finalizeCurrentTask(skipped){
+  function finalizeCurrentTask(){
     stopLivePumping();
     const elapsedSec = Math.max(1, Math.round((Date.now() - taskStartMs - awayMsCurrent) / 1000));
     const awaySec = Math.round(awayMsCurrent / 1000);
     const t = st.task;
     const first = st.firstSubmission, fin = st.finalSubmission;
 
-    let statusLabel = '未達標（已記錄）';
+    const allDiags = st.submissions.map(s => s.diagnosis).filter(Boolean);
+    if(st.invalidMinAttempts.length && !allDiags.some(x => x.includes('分鐘'))){
+      const rawM = st.invalidMinAttempts[st.invalidMinAttempts.length - 1];
+      allDiags.push('曾嘗試於分鐘欄直接輸入 ' + rawM + '（未拆分為小時與分鐘）');
+    }
+    const uniqueDiags = Array.from(new Set(allDiags));
+
+    let statusLabel = '未達標（有設定錯誤）';
     if(fin && fin.matched){
-      if(t.overLimitHold && fin.action === 'HOLD_AND_CALL_HELP') statusLabel = '安全把關（停手求助）';
-      else if(st.callHelpEvents.length > 0 || st.videoOpens.length > 0) statusLabel = '求助／參考後完成';
-      else if(st.submissions.length > 1) statusLabel = '自行修正完成';
-      else statusLabel = '一次自主完成';
-    } else if(skipped && !fin){
-      statusLabel = '跳過未提交（已記錄）';
-      logEv('SKIP_TASK', '未提交直接進入下一題');
+      if(t.overLimitHold) statusLabel = '正確辨識超限警示';
+      else if(t.lockTask) statusLabel = st.submissions.length > 1 ? '修正後完成上鎖' : '一次完成上鎖';
+      else if(st.submissions.length > 1) statusLabel = '修正後完成';
+      else statusLabel = '一次完成';
     }
 
     results.push({
-      id: t.id, order: t.order, title: t.title, orderText: t.orderText,
+      id: t.id, order: t.order || (idx + 1), title: t.title, orderText: t.orderText,
       targetText: t.overLimitHold
-        ? '需求 1000 mL/hr（超過上限 999）→ 應停手不啟動並求助'
-        : ('Rate ' + t.targetRate + ' mL/hr · VTBI ' + t.targetVtbi + ' mL · 時間 ' + t.targetDuration),
-      overLimitHold: !!t.overLimitHold, teachingPoint: t.teachingPoint,
+        ? '需求 1000 mL/hr（超過上限 999）→ 應辨識警示意義並停手通報'
+        : t.lockTask
+          ? '滴注已啟動 → 按 LOCK KEYPAD → .963 → Enter 完成上鎖'
+          : ('Rate ' + t.targetRate + ' mL/hr · VTBI ' + t.targetVtbi + ' mL · 時間 ' + t.targetDuration),
+      overLimitHold: !!t.overLimitHold, lockTask: !!t.lockTask, teachingPoint: t.teachingPoint,
       firstSubmission: first, finalSubmission: fin,
       firstMatched: !!(first && first.matched), finalMatched: !!(fin && fin.matched),
       statusLabel,
-      attemptsCount: st.submissions.length, unlockAttempts: st.unlockAttempts,
-      callHelpCount: st.callHelpEvents.length, callHelpEvents: st.callHelpEvents.slice(),
-      videoOpenCount: st.videoOpens.length, videoOpens: st.videoOpens.slice(),
-      dangerFlags: st.submissions.map(s => s.dangerFlag).filter(Boolean),
+      attemptsCount: st.submissions.length,
+      unlockAttempts: st.unlockAttempts,
+      diagnosisSummary: uniqueDiags.join('；'),
       activeSec: elapsedSec, awaySec, logs: st.logs.slice()
     });
 
+    if(mode === 'dungeon' && isInfinite && nextTaskFactory){
+      completedDungeonCount++;
+      idx++;
+      initTaskState(nextTaskFactory(idx), false);
+      render();
+      return;
+    }
+
     if(idx + 1 < tasks.length){
-      idx++; initTaskState(idx); render();
+      idx++;
+      initTaskState(tasks[idx], false);
+      render();
     } else {
       cleanup();
       onFinishAll(buildSummaryPayload());
@@ -709,73 +882,90 @@ window.startPumpChallenge = function(container, options){
   }
 
   function buildSummaryPayload(){
-    const dangerList = [];
-    let mismatchCount = 0, totalHelp = 0, totalVideo = 0, positiveSafety = false;
+    const redDiagList = [];
+    const attnDiagList = [];
+    let finalFailCount = 0;
+    let correctedCount = 0;
+
     results.forEach(r => {
-      if(r.dangerFlags.length) dangerList.push(...r.dangerFlags.map(d => r.id + '：' + d));
-      if(!r.finalMatched) mismatchCount++;
-      totalHelp += r.callHelpCount; totalVideo += r.videoOpenCount;
-      if((r.overLimitHold && r.finalMatched) || (r.callHelpCount > 0 && r.finalMatched)) positiveSafety = true;
+      const labelPrefix = '第' + r.order + '題（' + r.title + '）：';
+      if(!r.finalMatched){
+        finalFailCount++;
+        redDiagList.push(labelPrefix + (r.diagnosisSummary || '設定與醫囑不符'));
+      } else if(!r.firstMatched || r.diagnosisSummary){
+        correctedCount++;
+        attnDiagList.push(labelPrefix + (r.diagnosisSummary ? (r.diagnosisSummary + '（後續已修正）') : '曾誤設一次後自行修正'));
+      }
     });
 
+    // 依使用者拍板簡化紅旗：第二關只要幫浦設定有誤（未達標）即標註紅旗，並附白話錯因；若首次誤設後自行修正則列關注
     let redFlagLevel = '正常';
-    const reasons = [];
-    if(dangerList.length > 0){ redFlagLevel = '紅旗｜危險啟動'; reasons.push(...dangerList); }
-    else if(mismatchCount >= 2 && totalHelp === 0 && totalVideo === 0){ redFlagLevel = '關注｜卡關不求助'; reasons.push('有 ' + mismatchCount + ' 題未達標且全程未使用 CALL HELP 或影片'); }
-    else if(mismatchCount > 0){ redFlagLevel = '關注｜部分未達標'; reasons.push('共 ' + mismatchCount + ' 題設定與醫囑有差異（已記錄歷程）'); }
-    else if(positiveSafety){ redFlagLevel = '正向｜安全把關'; reasons.push('正確辨識幫浦上限或主動求助完成核對'); }
+    let errorSummary = results.length + ' 題皆依醫囑完成';
+    if(finalFailCount > 0){
+      redFlagLevel = '🔴 紅旗';
+      errorSummary = redDiagList.join(' ｜ ');
+    } else if(correctedCount > 0){
+      redFlagLevel = '🟠 關注';
+      errorSummary = attnDiagList.join(' ｜ ');
+    }
 
     const matchedCount = results.filter(r => r.finalMatched).length;
     return {
-      tasks: results, matchedCount, totalTasks: results.length, totalHelp, totalVideo, starsEarned,
+      tasks: results, matchedCount, totalTasks: results.length, starsEarned,
+      streak, bestStreak, completedDungeonCount,
       redFlagLevel,
-      errorSummary: reasons.join('；') || '7 題皆依醫囑完成',
-      summaryLine: '7題完成 ' + matchedCount + '/' + results.length + '（獲得 ⭐ ' + starsEarned + ' 顆星，CALL HELP ' + totalHelp + '次）'
+      errorSummary,
+      summaryLine: matchedCount + ' / ' + results.length + ' 題完成（獲 ⭐ ' + starsEarned + ' 顆）'
     };
   }
 
-  /* ==========================================================================
-   * 院內電腦「藥囑」擬真畫面（去識別化教學資料，1:1 還原藍灰表頭＋橄欖綠選取列）
-   * ======================================================================== */
   function renderEhrOrderScreen(t){
     return `
-      <div class="ehr-win">
+      <div class="ehr-win ${t.lockTask ? 'ehr-lock-task' : ''}">
         <div class="ehr-tabs">
-          <span class="etab">住院交班</span>
+          <span class="etab">醫囑</span>
           <span class="etab active">藥囑</span>
-          <span class="ehr-pt">教學個案 ｜ 床位：教學-0${idx + 1} ｜ 病歷號：SIM-${String(idx + 1).padStart(3,'0')}</span>
+          <span class="ehr-pt">教學個案（SIM-001）</span>
         </div>
         <div class="ehr-tbl-wrap">
           <table class="ehr-tbl">
             <thead>
-              <tr><th>現狀藥囑</th><th>劑量</th><th>頻次</th><th>途徑</th><th>用藥指示</th></tr>
+              <tr><th>藥品名稱</th><th>劑量</th><th>頻次</th><th>途徑</th><th>醫囑備註</th></tr>
             </thead>
             <tbody>
-              <tr class="ehr-sel">
-                <td><strong>${t.ehrDrug}</strong></td>
-                <td>${t.ehrDose}</td>
-                <td>${t.ehrFreq}</td>
-                <td>${t.ehrRoute}</td>
-                <td><strong>${t.ehrInstr}</strong></td>
+              <tr class="ehr-bg-row">
+                <td>${esc(EHR_BG_ROWS[0].drug)}</td><td>${EHR_BG_ROWS[0].dose}</td><td>${EHR_BG_ROWS[0].freq}</td><td>${EHR_BG_ROWS[0].route}</td><td>${EHR_BG_ROWS[0].instr}</td>
               </tr>
-              ${EHR_BG_ROWS.map((r, bi) => `
-                <tr class="${bi % 2 === 0 ? 'ehr-alt' : ''}">
-                  <td>${r.drug}</td><td>${r.dose}</td><td>${r.freq}</td><td>${r.route}</td><td>${r.instr}</td>
-                </tr>
-              `).join('')}
+              <tr class="ehr-sel">
+                <td><strong>${esc(t.ehrDrug)}</strong></td>
+                <td><strong>${esc(t.ehrDose)}</strong></td>
+                <td><strong>${esc(t.ehrFreq)}</strong></td>
+                <td><strong>${esc(t.ehrRoute)}</strong></td>
+                <td><strong>${esc(t.ehrInstr)}</strong></td>
+              </tr>
+              <tr class="ehr-alt ehr-bg-row">
+                <td>${esc(EHR_BG_ROWS[1].drug)}</td><td>${EHR_BG_ROWS[1].dose}</td><td>${EHR_BG_ROWS[1].freq}</td><td>${EHR_BG_ROWS[1].route}</td><td>${EHR_BG_ROWS[1].instr}</td>
+              </tr>
             </tbody>
           </table>
+        </div>
+        <div class="ehr-mobile-strip">
+          <div class="ems-top">
+            <span class="ems-drug">${esc(t.ehrDrug)}</span>
+            <span class="ems-dose">${esc(t.ehrDose)} · ${esc(t.ehrFreq)}</span>
+          </div>
+          <div class="ems-instr">${esc(t.ehrInstr)}</div>
         </div>
       </div>
     `;
   }
 
   function renderLcdContent(){
-    const rateVal = st.rate === '' ? '0' : st.rate;
-    const vtbiVal = st.vtbi === '' ? '0' : st.vtbi;
-    const dh = st.durH === '' ? '00' : st.durH.padStart(2,'0');
-    const dm = st.durM === '' ? '00' : st.durM.padStart(2,'0');
-    const isPumping = st.screen === 'feedback' && st.feedbackType === 'ok';
+    const rateVal = st.rate === '' ? '0' : fmtNum(st.rate);
+    const vtbiVal = st.vtbi === '' ? '0' : fmtNum(st.vtbi);
+    const dh = st.durH === '' ? '00' : String(st.durH).padStart(2,'0');
+    const dm = st.durM === '' ? '00' : String(st.durM).padStart(2,'0');
+    const isPumping = (st.screen === 'feedback' && (st.feedbackType === 'ok' || st.feedbackType === 'lock_ok')) || (st.alreadyPumping && st.screen === 'main');
 
     if(st.screen === 'passcode'){
       const stars = '*'.repeat(st.passcodeBuf.length);
@@ -805,14 +995,14 @@ window.startPumpChallenge = function(container, options){
       `;
     }
 
-    if(st.screen === 'main' || isPumping){
+    if(st.screen === 'main' || (st.screen === 'feedback' && (st.feedbackType === 'ok' || st.feedbackType === 'lock_ok'))){
       const statusTxt = isPumping ? 'PUMPING' : (st.locked ? 'STOPPED' : '');
       const msgHtml = st.machineAlert
         ? st.machineAlert
         : st.locked
           ? 'Keypad locked.<br>Enter code to disable.'
           : isPumping
-            ? 'Select Line A/B to program.<br>Select STOP key to Clear.'
+            ? (st.task.lockTask ? 'Pumping active.<br>Press LOCK KEYPAD to lock.' : 'Select Line A/B to program.<br>Select STOP key to Clear.')
             : 'Select Line A/B to program';
       return `
         <div class="p360-top">
@@ -825,7 +1015,6 @@ window.startPumpChallenge = function(container, options){
           <div class="p360-val-a">${rateVal}</div>
           <div class="p360-mid-lbl">Rate<br><small>mL/hr</small></div>
           <div class="p360-val-b">0</div>
-
           <div class="p360-val-a" id="liveVolInf">${isPumping ? st.volInf.toFixed(1) : '0'}</div>
           <div class="p360-mid-lbl">Vol Inf<br><small>mL</small></div>
           <div class="p360-val-b">0</div>
@@ -919,24 +1108,30 @@ window.startPumpChallenge = function(container, options){
 
   function render(){
     const t = st.task;
-    const isPumping = st.screen === 'feedback' && st.feedbackType === 'ok';
-    const dotsHtml = tasks.map((tk, i) => {
-      const done = i < idx, cur = i === idx;
-      const gotStar = (done && results[i]?.finalMatched) || (cur && st.starJustWon);
-      const cls = gotStar ? 'dot star' : cur ? 'dot cur' : done ? 'dot err' : 'dot';
-      return '<span class="' + cls + '" title="' + tk.id + '">' + (gotStar ? '★' : (i + 1)) + '</span>';
-    }).join('');
-    const activeVideos = videos.length ? videos : [];
+    const isPumping = (st.screen === 'feedback' && (st.feedbackType === 'ok' || st.feedbackType === 'lock_ok')) || (st.alreadyPumping && st.screen === 'main');
+    const dotsHtml = isInfinite
+      ? `<span class="streak-pill">🔥 連勝 ${streak} 題</span>`
+      : tasks.map((tk, i) => {
+          const done = i < idx, cur = i === idx;
+          const gotStar = (done && results[i]?.finalMatched) || (cur && st.starJustWon);
+          const cls = gotStar ? 'dot star' : cur ? 'dot cur' : done ? 'dot err' : 'dot';
+          return '<span class="' + cls + '" title="' + tk.id + '">' + (gotStar ? '★' : (i + 1)) + '</span>';
+        }).join('');
+
+    const titleText = mode === 'dungeon'
+      ? ('🍄 ' + dungeonLabel + (isInfinite ? (' · 第 ' + (idx + 1) + ' 題') : (' · 第 ' + (idx + 1) + ' / ' + tasks.length + ' 題')))
+      : (missionTitle + ' · 第 ' + (idx + 1) + ' / ' + tasks.length + ' 題');
 
     container.innerHTML = `
-      <div class="pump-shell">
+      <div class="pump-shell ${mode === 'dungeon' ? 'is-dungeon' : ''}">
         <div class="pump-top">
-          <div>
-            <h2 class="pump-h2">${missionTitle} · 第 ${idx + 1} / ${tasks.length} 題</h2>
+          <div class="pump-top-left">
+            <h2 class="pump-h2">${esc(titleText)}</h2>
           </div>
           <div class="pump-top-right">
-            <span class="star-counter">⭐ ${starsEarned} / ${tasks.length}</span>
+            <span class="star-counter">⭐ ${starsEarned}${isInfinite ? '' : (' / ' + tasks.length)}</span>
             <div class="pump-dots">${dotsHtml}</div>
+            ${mode === 'dungeon' ? '<button type="button" class="mini-btn" id="btnDungeonBack">回副本選單</button>' : ''}
           </div>
         </div>
 
@@ -946,26 +1141,18 @@ window.startPumpChallenge = function(container, options){
 
             ${st.screen === 'feedback' ? `
               <div class="pump-feedback fb-${st.feedbackType}">
-                <strong>${(st.feedbackType === 'ok' || st.feedbackType === 'hold_ok') ? '🎉 ' + st.feedbackMsg : '🚨 ' + st.feedbackMsg}</strong>
+                <strong>${(st.feedbackType === 'ok' || st.feedbackType === 'hold_ok' || st.feedbackType === 'lock_ok') ? '🎉 ' + esc(st.feedbackMsg) : '🚨 ' + esc(st.feedbackMsg)}</strong>
+                ${st.feedbackDiag ? '<p class="fb-diag">' + esc(st.feedbackDiag) + '</p>' : ''}
                 <div class="fb-actions">
                   ${(st.feedbackType === 'mismatch' || st.feedbackType === 'danger_start') ? `
                     <button type="button" class="choice" id="fbEdit">重新修改</button>
-                    <button type="button" class="choice" id="fbHelp">學姊請幫幫我</button>
-                    ${t.overLimitHold ? '<button type="button" class="warn-btn" id="fbHold">停手並求助</button>' : ''}
-                    <button type="button" class="primary" id="fbNext">${idx + 1 < tasks.length ? '下一題 →' : '完成本關 →'}</button>
+                    <button type="button" class="primary" id="fbNext">${isInfinite ? '下一題 →' : (idx + 1 < tasks.length ? '下一題 →' : (mode === 'dungeon' ? '完成挑戰 →' : '完成幫浦大作戰 →'))}</button>
                   ` : `
-                    <button type="button" class="primary" id="fbNext">${idx + 1 < tasks.length ? '下一題 →' : '完成幫浦大作戰 →'}</button>
+                    <button type="button" class="primary" id="fbNext">${isInfinite ? '再來一題 →' : (idx + 1 < tasks.length ? '下一題 →' : (mode === 'dungeon' ? '完成挑戰 →' : '完成幫浦大作戰 →'))}</button>
                   `}
                 </div>
               </div>
             ` : ''}
-
-            <div class="pump-tools">
-              <button type="button" class="help-btn" id="btnHelp">🙋 學姊請幫幫我</button>
-              <button type="button" class="video-btn" id="btnVideo">🎬 操作影片</button>
-              <button type="button" class="hold-btn" id="btnHold">🛑 異常／超限：停手並求助</button>
-              <button type="button" class="skip-btn" id="btnSkip">${idx + 1 < tasks.length ? '先記錄，下一題 →' : '先記錄並結束'}</button>
-            </div>
           </div>
 
           <div class="pump-device-col">
@@ -1031,38 +1218,19 @@ window.startPumpChallenge = function(container, options){
           </div>
         </div>
 
-        ${st.helperOpen ? `
-          <div class="pump-overlay" id="helperBox">
-            <div class="pump-overlay-card">
-              <div class="pump-overlay-head">
-                <strong>${st.helperOpen === 'help' ? '🙋 學姊協助（CALL HELP）' : '🎬 操作複習影片'}</strong>
-                <button type="button" class="mini-btn" id="closeHelper">關閉</button>
+        ${st.overLimitPromptOpen ? `
+          <div class="pump-overlay" id="overLimitBox">
+            <div class="pump-overlay-card over-limit-card">
+              <div class="ol-badge">🚨 幫浦發出超限警示（Rate Exceeds Max 999）</div>
+              <h3 class="ol-title">您認為幫浦現在的警示意義是什麼？</h3>
+              <div class="ol-options">
+                ${OVER_LIMIT_OPTIONS.map((o, oi) => `
+                  <button type="button" class="ol-opt" data-ol="${oi}">
+                    <span class="opt-radio"></span>
+                    <span>${esc(o.label)}</span>
+                  </button>
+                `).join('')}
               </div>
-              ${st.helperOpen === 'help' ? `
-                <div class="help-cats">
-                  <button type="button" class="choice" data-hcat="解鎖與按鍵">解鎖密碼與按鍵順序</button>
-                  <button type="button" class="choice" data-hcat="三選二換算">怎麼設定三欄位</button>
-                  <button type="button" class="choice" data-hcat="提示訊息">看不懂提示訊息</button>
-                  <button type="button" class="choice" data-hcat="核對設定">幫我核對目前設定</button>
-                </div>
-                ${st.helperDetail ? '<div class="help-reply">' + st.helperDetail + '</div>' : ''}
-              ` : `
-                ${activeVideos.length ? `
-                  <div class="vid-list">
-                    ${activeVideos.map(v => `
-                      <div class="vid-item">
-                        <div><strong>${v.id}｜${v.title}</strong></div>
-                        <a class="primary vid-link" href="${v.url}" target="_blank" rel="noopener" data-vid="${v.id}">開啟 ↗</a>
-                      </div>
-                    `).join('')}
-                  </div>
-                ` : `
-                  <div class="vid-empty">
-                    <p>院內影片上傳中（於表 B 開啟後自動顯示）：</p>
-                    <ul>${PLANNED_VIDEOS.map(v => '<li><strong>' + v.id + '｜' + v.title + '</strong></li>').join('')}</ul>
-                  </div>
-                `}
-              `}
             </div>
           </div>
         ` : ''}
@@ -1072,6 +1240,7 @@ window.startPumpChallenge = function(container, options){
     container.querySelectorAll('[data-soft]').forEach(s => { s.onclick = () => handleSoftkey(Number(s.dataset.soft)); });
     container.querySelectorAll('[data-field]').forEach(b => {
       b.onclick = () => {
+        if(st.overLimitPromptOpen || st.task.lockTask) return;
         if(checkLocked('FIELD')) return;
         beep('key'); st.redFlash = false; st.activeField = b.dataset.field;
         logEv('FIELD', '點選欄位 ' + st.activeField); render();
@@ -1089,47 +1258,211 @@ window.startPumpChallenge = function(container, options){
     const btnPower = container.querySelector('#btnPower');
     if(btnPower) btnPower.onclick = () => { beep('key'); };
 
-    const btnHelp = container.querySelector('#btnHelp');
-    if(btnHelp) btnHelp.onclick = () => { st.helperOpen = 'help'; st.helperDetail = ''; logEv('CALL_HELP_OPEN', '開啟學姊協助'); render(); };
-    const btnVideo = container.querySelector('#btnVideo');
-    if(btnVideo) btnVideo.onclick = () => { st.helperOpen = 'video'; st.videoOpens.push({ at: nowIso(), action: 'OPEN_VIDEO_MENU' }); logEv('VIDEO_MENU', '開啟影片選單'); render(); };
-    const btnHold = container.querySelector('#btnHold'); if(btnHold) btnHold.onclick = handleOverLimitHold;
-    const btnSkip = container.querySelector('#btnSkip'); if(btnSkip) btnSkip.onclick = () => finalizeCurrentTask(true);
+    const fbEdit = container.querySelector('#fbEdit');
+    if(fbEdit) fbEdit.onclick = () => { st.redFlash = false; st.screen = st.task.lockTask ? 'main' : 'program'; logEv('RETRY_EDIT', '重新修改'); render(); };
+    const fbNext = container.querySelector('#fbNext');
+    if(fbNext) fbNext.onclick = () => finalizeCurrentTask();
 
-    const fbEdit = container.querySelector('#fbEdit'); if(fbEdit) fbEdit.onclick = () => { st.redFlash = false; st.screen = 'program'; logEv('RETRY_EDIT', '重新修改'); render(); };
-    const fbHelp = container.querySelector('#fbHelp'); if(fbHelp) fbHelp.onclick = () => { st.helperOpen = 'help'; st.helperDetail = ''; logEv('CALL_HELP_OPEN', '回饋頁開啟協助'); render(); };
-    const fbHold = container.querySelector('#fbHold'); if(fbHold) fbHold.onclick = handleOverLimitHold;
-    const fbNext = container.querySelector('#fbNext'); if(fbNext) fbNext.onclick = () => finalizeCurrentTask(false);
-    const closeHelper = container.querySelector('#closeHelper'); if(closeHelper) closeHelper.onclick = () => { st.helperOpen = ''; render(); };
+    const btnDungeonBack = container.querySelector('#btnDungeonBack');
+    if(btnDungeonBack && onExitDungeon) btnDungeonBack.onclick = () => { cleanup(); onExitDungeon(); };
 
-    container.querySelectorAll('[data-hcat]').forEach(b => {
-      b.onclick = () => {
-        const cat = b.dataset.hcat;
-        const snap = snapshotValues();
-        let reply = '';
-        if(cat === '解鎖與按鍵'){
-          reply = '1. <strong>解鎖</strong>：按右下 <strong>LOCK KEYPAD</strong> → 輸入 <strong>. 9 6 3</strong> → 按 <strong>Enter（第 3 顆 ▲）</strong>。<br>2. <strong>設定</strong>：按 <strong>A（第 2 顆 ▲）</strong>。<br>3. <strong>啟動</strong>：按綠色 <strong>START</strong> → 按 <strong>Yes（第 1 顆 ▲）</strong>。';
-        } else if(cat === '三選二換算'){
-          reply = t.helpTip;
-        } else if(cat === '提示訊息'){
-          reply = 'Plum 360 上限 <strong>999 mL/hr</strong>；超限時不可改設 999，請按「異常／超限：停手並求助」。';
-        } else {
-          reply = '目前設定：<strong>Rate ' + fmtNum(snap.rate) + ' / VTBI ' + fmtNum(snap.vtbi) + ' / ' + (snap.duration || '00:00') + '</strong><br>' + t.helpTip;
-        }
-        st.helperDetail = reply;
-        st.callHelpEvents.push({ at: nowIso(), category: cat, detail: '查詢協助：' + cat });
-        logEv('CALL_HELP', '選擇求助類別：' + cat);
-        render();
-      };
-    });
-
-    container.querySelectorAll('.vid-link').forEach(a => {
-      a.onclick = () => { st.videoOpens.push({ at: nowIso(), videoId: a.dataset.vid }); logEv('VIDEO_OPEN', '開啟影片 ' + a.dataset.vid); };
+    container.querySelectorAll('[data-ol]').forEach(btn => {
+      btn.onclick = () => answerOverLimitPrompt(OVER_LIMIT_OPTIONS[Number(btn.dataset.ol)]);
     });
   }
 
-  initTaskState(0);
+  initTaskState(tasks[0], true);
   render();
   return { cleanup };
+}
+
+/* ============================================================================
+ * 1. 正式測驗入口（M02 幫浦大作戰：7 題完整實機）
+ * ========================================================================== */
+window.startPumpChallenge = function(container, options){
+  const rawTasks = (window.APP_CONFIG && window.APP_CONFIG.pumpTasks && window.APP_CONFIG.pumpTasks.length)
+    ? window.APP_CONFIG.pumpTasks
+    : DEFAULT_PUMP_TASKS;
+  const tasks = mergeEhrTasks(rawTasks);
+  return mountPumpEngine(container, {
+    mode: 'exam',
+    tasks,
+    missionTitle: options?.missionTitle || '幫浦大作戰',
+    startLocked: true,
+    onFinishAll: options?.onFinishAll
+  });
+};
+
+/* ============================================================================
+ * 2. 幫浦副本（超級瑪莉香菇屋概念：自由選配練習區，不計分、不寫入表 A）
+ * ========================================================================== */
+const DUNGEON_RANDOM_POOL = [
+  { title:'基礎速率設定', ehrDrug:'Saline Injection 0.9% 500mL/bag', ehrDose:'500 mL', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump 125 mL/hr', targetRate:125, targetVtbi:500, targetDuration:'04:00', maxRate:999, tolerance:0.5 },
+  { title:'低速率防 10 倍誤設', ehrDrug:'D5W Injection 500mL/bag', ehrDose:'500 mL', ehrFreq:'QD', ehrRoute:'IVD', ehrInstr:'with pump 50 mL/hr', targetRate:50, targetVtbi:500, targetDuration:'10:00', maxRate:999, tolerance:0.5 },
+  { title:'90 分鐘拆解換算', ehrDrug:'Saline Injection 0.9% 300mL/bag', ehrDose:'300 mL', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump run 90 mins', targetRate:200, targetVtbi:300, targetDuration:'01:30', maxRate:999, tolerance:0.5 },
+  { title:'75 分鐘拆解換算', ehrDrug:'Lactated Ringer 500mL/bag', ehrDose:'500 mL', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump run 75 mins', targetRate:400, targetVtbi:500, targetDuration:'01:15', maxRate:999, tolerance:0.5 },
+  { title:'45 分鐘短時輸注', ehrDrug:'Saline Injection 0.9% 150mL/bag', ehrDose:'150 mL', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump run 45 mins', targetRate:200, targetVtbi:150, targetDuration:'00:45', maxRate:999, tolerance:0.5 },
+  { title:'小數速率核對', ehrDrug:'Smoflipid 20% 250mL/bag', ehrDose:'250 mL', ehrFreq:'QD', ehrRoute:'IVD', ehrInstr:'with pump run 1 hr 30 min', targetRate:166.7, targetVtbi:250, targetDuration:'01:30', maxRate:999, tolerance:0.5 },
+  { title:'總量與時間推算速率', ehrDrug:'Half Saline 0.45% 400mL/bag', ehrDose:'400 mL', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump run 2 hr', targetRate:200, targetVtbi:400, targetDuration:'02:00', maxRate:999, tolerance:0.5 },
+  { title:'超限警示把關', ehrDrug:'Saline Injection 0.9% 500mL/bag', ehrDose:'500 mL', ehrFreq:'STAT', ehrRoute:'IVD', ehrInstr:'with pump run 30 mins', targetRate:1000, targetVtbi:500, targetDuration:'00:30', maxRate:999, overLimitHold:true, tolerance:0 },
+  { title:'滴注中鍵盤上鎖', ehrDrug:'Saline Injection 0.9% 500mL/bag', ehrDose:'500 mL', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'已核對啟動（100 mL/hr），請完成幫浦鍵盤上鎖', targetRate:100, targetVtbi:500, targetDuration:'05:00', maxRate:999, lockTask:true, tolerance:0.5 }
+];
+
+const DUNGEON_BOSS_TASKS = [
+  { id:'B01', order:1, title:'魔王 1｜90 分鐘拆解陷阱', ehrDrug:'Saline Injection 0.9% 300mL/bag', ehrDose:'300 mL', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump run 90 mins', orderText:'Saline 300 mL, run 90 mins', targetRate:200, targetVtbi:300, targetDuration:'01:30', maxRate:999, tolerance:0.5 },
+  { id:'B02', order:2, title:'魔王 2｜小數進位與 10 倍檢核', ehrDrug:'Smoflipid 20% 250mL/bag', ehrDose:'250 mL', ehrFreq:'QD', ehrRoute:'IVD', ehrInstr:'with pump run 1 hr 30 min', orderText:'Smoflipid 250 mL, run 1 hr 30 min', targetRate:166.7, targetVtbi:250, targetDuration:'01:30', maxRate:999, tolerance:0.5 },
+  { id:'B03', order:3, title:'魔王 3｜STAT 超限 1000 臨場判斷', ehrDrug:'Saline Injection 0.9% 500mL/bag', ehrDose:'500 mL', ehrFreq:'STAT', ehrRoute:'IVD', ehrInstr:'with pump run 30 mins', orderText:'Saline 500 mL, STAT, run 30 mins', targetRate:1000, targetVtbi:500, targetDuration:'00:30', maxRate:999, overLimitHold:true, tolerance:0 }
+];
+
+window.startPumpDungeon = function(container, options){
+  const onExit = options?.onExit || (()=>{});
+  let activeSubCleanup = null;
+
+  function pickRandomTask(seq){
+    const raw = DUNGEON_RANDOM_POOL[Math.floor(Math.random() * DUNGEON_RANDOM_POOL.length)];
+    return { ...raw, id: 'R' + String(seq + 1).padStart(2, '0'), order: seq + 1, orderText: raw.ehrDrug + ' ' + raw.ehrInstr };
+  }
+
+  function showLobby(){
+    if(activeSubCleanup){ activeSubCleanup(); activeSubCleanup = null; }
+    container.innerHTML = `
+      <div class="dungeon-lobby">
+        <div class="dungeon-head">
+          <span class="dungeon-pill">🍄 自由選配小遊戲｜不計分、不寫入正式紅旗</span>
+          <h2>幫浦副本 · 自由練功區</h2>
+        </div>
+        <div class="dungeon-cards">
+          <button type="button" class="dungeon-card" id="dgRandom">
+            <span class="dg-ico">🔥</span>
+            <div class="dg-txt">
+              <strong>無限隨機刷題（連勝挑戰）</strong>
+              <small>隨機出題、答對累積連勝火焰，想練幾題就刷幾題</small>
+            </div>
+          </button>
+          <button type="button" class="dungeon-card" id="dgBoss">
+            <span class="dg-ico">👾</span>
+            <div class="dg-txt">
+              <strong>臨床陷阱魔王關（3 關精選）</strong>
+              <small>專攻 90 分鐘拆解、小數進位、超限 1000 臨場判斷</small>
+            </div>
+          </button>
+          <div class="dungeon-card dg-focus-box">
+            <span class="dg-ico">🎯</span>
+            <div class="dg-txt">
+              <strong>自選弱點專攻</strong>
+              <div class="dg-focus-btns">
+                <button type="button" class="choice" data-focus="lock">🔐 解鎖與上鎖 (.963)</button>
+                <button type="button" class="choice" data-focus="time">⏱️ 分鐘拆分換算</button>
+                <button type="button" class="choice" data-focus="over">🚨 超限 > 999 警示</button>
+                <button type="button" class="choice" data-focus="basic">💧 基礎速率與總量</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:16px">
+          <button type="button" class="primary" id="dgBackMap">回到病房地圖</button>
+        </div>
+      </div>
+    `;
+
+    container.querySelector('#dgBackMap').onclick = onExit;
+
+    container.querySelector('#dgRandom').onclick = () => {
+      const ctrl = mountPumpEngine(container, {
+        mode: 'dungeon',
+        dungeonLabel: '無限隨機刷題',
+        tasks: [pickRandomTask(0)],
+        infinite: true,
+        nextTaskFactory: pickRandomTask,
+        startLocked: false,
+        onExitDungeon: showLobby
+      });
+      activeSubCleanup = ctrl.cleanup;
+    };
+
+    container.querySelector('#dgBoss').onclick = () => {
+      const ctrl = mountPumpEngine(container, {
+        mode: 'dungeon',
+        dungeonLabel: '臨床陷阱魔王關',
+        tasks: DUNGEON_BOSS_TASKS,
+        startLocked: true,
+        onExitDungeon: showLobby,
+        onFinishAll: payload => {
+          activeSubCleanup = null;
+          container.innerHTML = `
+            <div class="dungeon-lobby">
+              <span class="dungeon-pill">👾 魔王關挑戰完成（不計入正式紀錄）</span>
+              <h2>本次獲得 ⭐ ${payload.starsEarned} / ${payload.totalTasks} 顆星！</h2>
+              <p style="font-size:15px;color:#334155;margin:10px 0 18px">${esc(payload.errorSummary)}</p>
+              <div class="actions">
+                <button type="button" class="choice" id="dgAgain">回副本選單再練</button>
+                <button type="button" class="primary" id="dgDoneMap">回到病房地圖</button>
+              </div>
+            </div>
+          `;
+          container.querySelector('#dgAgain').onclick = showLobby;
+          container.querySelector('#dgDoneMap').onclick = onExit;
+        }
+      });
+      activeSubCleanup = ctrl.cleanup;
+    };
+
+    container.querySelectorAll('[data-focus]').forEach(btn => {
+      btn.onclick = () => {
+        const type = btn.dataset.focus;
+        let pool = [];
+        let label = '自選弱點專攻';
+        if(type === 'lock'){
+          label = '專攻｜解鎖與上鎖';
+          pool = [
+            { ...DEFAULT_PUMP_TASKS[0], id:'FL1', order:1, title:'先解鎖再啟動（.963）' },
+            { ...DEFAULT_PUMP_TASKS[6], id:'FL2', order:2, title:'啟動後完成上鎖（.963）' }
+          ];
+        } else if(type === 'time'){
+          label = '專攻｜分鐘拆分換算';
+          pool = [
+            { ...DUNGEON_RANDOM_POOL[2], id:'FT1', order:1 },
+            { ...DUNGEON_RANDOM_POOL[3], id:'FT2', order:2 },
+            { ...DUNGEON_RANDOM_POOL[4], id:'FT3', order:3 }
+          ];
+        } else if(type === 'over'){
+          label = '專攻｜超限警示辨識';
+          pool = [{ ...DEFAULT_PUMP_TASKS[5], id:'FO1', order:1 }];
+        } else {
+          label = '專攻｜基礎速率與總量';
+          pool = [
+            { ...DEFAULT_PUMP_TASKS[0], id:'FB1', order:1 },
+            { ...DEFAULT_PUMP_TASKS[1], id:'FB2', order:2 }
+          ];
+        }
+        const ctrl = mountPumpEngine(container, {
+          mode: 'dungeon',
+          dungeonLabel: label,
+          tasks: pool,
+          startLocked: type === 'lock',
+          onExitDungeon: showLobby,
+          onFinishAll: payload => {
+            activeSubCleanup = null;
+            container.innerHTML = `
+              <div class="dungeon-lobby">
+                <span class="dungeon-pill">🎯 專攻練習完成（不計入正式紀錄）</span>
+                <h2>本次完成 ${payload.matchedCount} / ${payload.totalTasks} 題 ⭐</h2>
+                <div class="actions" style="margin-top:14px">
+                  <button type="button" class="choice" id="dgAgain">回副本選單</button>
+                  <button type="button" class="primary" id="dgDoneMap">回到病房地圖</button>
+                </div>
+              </div>
+            `;
+            container.querySelector('#dgAgain').onclick = showLobby;
+            container.querySelector('#dgDoneMap').onclick = onExit;
+          }
+        });
+        activeSubCleanup = ctrl.cleanup;
+      };
+    });
+  }
+
+  showLobby();
+  return { cleanup: () => { if(activeSubCleanup){ activeSubCleanup(); activeSubCleanup = null; } } };
 };
 })();
