@@ -289,6 +289,9 @@ button.dungeon-card:hover{border-color:#0d9488;background:#f0fdfa;transform:tran
 .dg-txt{flex:1}
 .dg-txt strong{display:block;font-size:16px;color:#0f4c5c;margin-bottom:3px}
 .dg-txt small{display:block;font-size:13px;color:#475569!important;font-weight:500;padding:0!important;line-height:1.4}
+.dg-arrow{font-size:18px;color:#0d9488;font-weight:800;align-self:center;flex-shrink:0}
+.dg-back-link{background:none;border:0;color:#64748b;font-size:14px;font-weight:700;padding:6px 12px;text-decoration:underline;cursor:pointer}
+.dg-back-link:hover{color:#0f4c5c}
 .dg-focus-btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
 .dg-focus-btns button{padding:7px 11px;font-size:12.5px;border-radius:12px}
 
@@ -438,7 +441,7 @@ button.dungeon-card:hover{border-color:#0d9488;background:#f0fdfa;transform:tran
   <div id="list"></div>
 </dialog>
 
-<script src="pump.js?v=6"></script>
+<script src="pump.js?v=7"></script>
 <script src="record.js?v=20"></script>
 <script src="learn.js?v=7"></script>
 <script>
@@ -563,13 +566,32 @@ function pose(t, opening, opening3 = 0, enter3 = 0){
     c.drawImage(art, 1262, 483, 117, 152, 1262 + 117 * opening, 483, 117, 152);
     c.restore();
   }
-  // 第三關（備藥室尋蹤）開門＋護理師推工作車於門前待命／推進門內動畫
+  // 第三關（幫浦副本）開門內景：發光的 3D 幫浦訓練室（不顯示重複人臉，營造香菇屋驚喜感）
   if(opening3 > 0){
     c.save(); c.clip(parts.entry3);
-    const grad = c.createLinearGradient(862, 340, 862, 480);
-    grad.addColorStop(0, '#fff7dc'); grad.addColorStop(1, '#f3d5a5');
+    const grad = c.createRadialGradient(862, 408, 12, 862, 412, 120);
+    grad.addColorStop(0, '#fef9c3');
+    grad.addColorStop(0.5, '#bae6fd');
+    grad.addColorStop(1, '#1e3a5f');
     c.fillStyle = grad; c.fillRect(750, 338, 224, 145);
-    if(bay.naturalWidth){ c.globalAlpha = 0.72; c.drawImage(bay, 745, 338, 234, 145); c.globalAlpha = 1; }
+    // 室內地板與光暈台座
+    c.fillStyle = '#0f2942'; c.fillRect(750, 446, 224, 36);
+    c.fillStyle = 'rgba(250, 204, 21, 0.35)';
+    c.beginPath(); c.ellipse(862, 454, 52, 11, 0, 0, Math.PI * 2); c.fill();
+    // 中央發光 3D Plum 360 幫浦展示台
+    c.fillStyle = '#94a3b8'; c.fillRect(859, 366, 6, 86);
+    c.fillStyle = '#e0f2fe'; c.strokeStyle = '#38bdf8'; c.lineWidth = 2;
+    c.beginPath(); c.roundRect(867, 368, 18, 26, 5); c.fill(); c.stroke();
+    c.fillStyle = '#e4dfdb'; c.strokeStyle = '#475569'; c.lineWidth = 2;
+    c.beginPath(); c.roundRect(840, 396, 44, 46, 7); c.fill(); c.stroke();
+    c.fillStyle = '#7e7b9a'; c.fillRect(845, 401, 34, 36);
+    c.fillStyle = '#dbeafe'; c.fillRect(849, 405, 26, 14);
+    c.fillStyle = '#4ade80'; c.beginPath(); c.arc(852, 403, 2.5, 0, Math.PI * 2); c.fill();
+    // 閃耀星芒
+    c.fillStyle = '#fef08a';
+    [[804,382,4],[918,386,4],[822,426,3],[906,422,3]].forEach(([sx, sy, sr]) => {
+      c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2); c.fill();
+    });
     // 左右雙門緩慢滑開
     c.drawImage(art, 752, 342, 110, 138, 752 - 110 * opening3, 342, 110, 138);
     c.drawImage(art, 862, 342, 110, 138, 862 + 110 * opening3, 342, 110, 138);

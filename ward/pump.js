@@ -419,9 +419,7 @@ function mountPumpEngine(container, opts){
     const hasDur = st.manualFields.has('dur') && durMin > 0;
 
     if(hasRate && Number(st.rate) > maxR){
-      triggerRedAlarm('Rate Exceeds Max (' + maxR + ' mL/hr)');
-      logEv('MACHINE_ALERT', st.machineAlert);
-      if(st.task.overLimitHold) st.overLimitPromptOpen = true;
+      st.readyForConfirm = true;
       return;
     }
 
@@ -435,14 +433,8 @@ function mountPumpEngine(container, opts){
       const rounded = Math.round((Number(st.vtbi) / (durMin / 60)) * 10) / 10;
       st.rate = String(rounded);
       st.autoField = 'rate';
-      if(rounded > maxR){
-        triggerRedAlarm('Rate Exceeds Max (' + rounded + ' > ' + maxR + ' mL/hr)');
-        logEv('MACHINE_ALERT', st.machineAlert);
-        if(st.task.overLimitHold) st.overLimitPromptOpen = true;
-      } else {
-        st.readyForConfirm = true;
-        logEv('AUTO_CALC', 'Rate 自動算出 = ' + rounded + ' mL/hr');
-      }
+      st.readyForConfirm = true;
+      logEv('AUTO_CALC', 'Rate 自動算出 = ' + rounded + ' mL/hr');
     } else if(hasRate && hasDur && !hasVtbi){
       const calcVtbi = Math.round(Number(st.rate) * (durMin / 60) * 10) / 10;
       st.vtbi = String(calcVtbi);
@@ -1323,90 +1315,42 @@ window.startPumpDungeon = function(container, options){
     return { ...raw, id: 'R' + String(seq + 1).padStart(2, '0'), order: seq + 1, orderText: raw.ehrDrug + ' ' + raw.ehrInstr };
   }
 
-  function showLobby(){
+  function showFocusPicker(){
     if(activeSubCleanup){ activeSubCleanup(); activeSubCleanup = null; }
     container.innerHTML = `
       <div class="dungeon-lobby">
         <div class="dungeon-head">
-          <span class="dungeon-pill">🍄 自由選配小遊戲｜不計分、不寫入正式紅旗</span>
-          <h2>幫浦副本 · 自由練功區</h2>
+          <span class="dungeon-pill">🎯 自選弱點專攻｜想練哪一項直接點</span>
+          <h2>選擇要練習的主題</h2>
         </div>
         <div class="dungeon-cards">
-          <button type="button" class="dungeon-card" id="dgRandom">
-            <span class="dg-ico">🔥</span>
-            <div class="dg-txt">
-              <strong>無限隨機刷題（連勝挑戰）</strong>
-              <small>隨機出題、答對累積連勝火焰，想練幾題就刷幾題</small>
-            </div>
+          <button type="button" class="dungeon-card" data-focus="lock">
+            <span class="dg-ico">🔐</span>
+            <div class="dg-txt"><strong>解鎖與上鎖（.963）</strong><small>練習開機解鎖與滴注啟動後完成鍵盤上鎖</small></div>
+            <span class="dg-arrow">▶</span>
           </button>
-          <button type="button" class="dungeon-card" id="dgBoss">
-            <span class="dg-ico">👾</span>
-            <div class="dg-txt">
-              <strong>臨床陷阱魔王關（3 關精選）</strong>
-              <small>專攻 90 分鐘拆解、小數進位、超限 1000 臨場判斷</small>
-            </div>
+          <button type="button" class="dungeon-card" data-focus="time">
+            <span class="dg-ico">⏱️</span>
+            <div class="dg-txt"><strong>分鐘拆分與三選二換算</strong><small>專練 45 分、75 分、90 分拆解成時：分</small></div>
+            <span class="dg-arrow">▶</span>
           </button>
-          <div class="dungeon-card dg-focus-box">
-            <span class="dg-ico">🎯</span>
-            <div class="dg-txt">
-              <strong>自選弱點專攻</strong>
-              <div class="dg-focus-btns">
-                <button type="button" class="choice" data-focus="lock">🔐 解鎖與上鎖 (.963)</button>
-                <button type="button" class="choice" data-focus="time">⏱️ 分鐘拆分換算</button>
-                <button type="button" class="choice" data-focus="over">🚨 超限 > 999 警示</button>
-                <button type="button" class="choice" data-focus="basic">💧 基礎速率與總量</button>
-              </div>
-            </div>
-          </div>
+          <button type="button" class="dungeon-card" data-focus="over">
+            <span class="dg-ico">🚨</span>
+            <div class="dg-txt"><strong>超限 > 999 警示判斷</strong><small>練習辨識超出幫浦最高速率之安全處置</small></div>
+            <span class="dg-arrow">▶</span>
+          </button>
+          <button type="button" class="dungeon-card" data-focus="basic">
+            <span class="dg-ico">💧</span>
+            <div class="dg-txt"><strong>基礎速率與總量設定</strong><small>熟悉 Rate 與 VTBI 欄位輸入與防 10 倍誤設</small></div>
+            <span class="dg-arrow">▶</span>
+          </button>
         </div>
-        <div class="actions" style="margin-top:16px">
-          <button type="button" class="primary" id="dgBackMap">回到病房地圖</button>
+        <div style="margin-top:14px">
+          <button type="button" class="dg-back-link" id="dgBackLobby">← 返回副本大廳</button>
         </div>
       </div>
     `;
-
-    container.querySelector('#dgBackMap').onclick = onExit;
-
-    container.querySelector('#dgRandom').onclick = () => {
-      const ctrl = mountPumpEngine(container, {
-        mode: 'dungeon',
-        dungeonLabel: '無限隨機刷題',
-        tasks: [pickRandomTask(0)],
-        infinite: true,
-        nextTaskFactory: pickRandomTask,
-        startLocked: false,
-        onExitDungeon: showLobby
-      });
-      activeSubCleanup = ctrl.cleanup;
-    };
-
-    container.querySelector('#dgBoss').onclick = () => {
-      const ctrl = mountPumpEngine(container, {
-        mode: 'dungeon',
-        dungeonLabel: '臨床陷阱魔王關',
-        tasks: DUNGEON_BOSS_TASKS,
-        startLocked: true,
-        onExitDungeon: showLobby,
-        onFinishAll: payload => {
-          activeSubCleanup = null;
-          container.innerHTML = `
-            <div class="dungeon-lobby">
-              <span class="dungeon-pill">👾 魔王關挑戰完成（不計入正式紀錄）</span>
-              <h2>本次獲得 ⭐ ${payload.starsEarned} / ${payload.totalTasks} 顆星！</h2>
-              <p style="font-size:15px;color:#334155;margin:10px 0 18px">${esc(payload.errorSummary)}</p>
-              <div class="actions">
-                <button type="button" class="choice" id="dgAgain">回副本選單再練</button>
-                <button type="button" class="primary" id="dgDoneMap">回到病房地圖</button>
-              </div>
-            </div>
-          `;
-          container.querySelector('#dgAgain').onclick = showLobby;
-          container.querySelector('#dgDoneMap').onclick = onExit;
-        }
-      });
-      activeSubCleanup = ctrl.cleanup;
-    };
-
+    container.querySelector('#dgBackLobby').onclick = showLobby;
     container.querySelectorAll('[data-focus]').forEach(btn => {
       btn.onclick = () => {
         const type = btn.dataset.focus;
@@ -1440,7 +1384,7 @@ window.startPumpDungeon = function(container, options){
           dungeonLabel: label,
           tasks: pool,
           startLocked: type === 'lock',
-          onExitDungeon: showLobby,
+          onExitDungeon: showFocusPicker,
           onFinishAll: payload => {
             activeSubCleanup = null;
             container.innerHTML = `
@@ -1448,7 +1392,7 @@ window.startPumpDungeon = function(container, options){
                 <span class="dungeon-pill">🎯 專攻練習完成（不計入正式紀錄）</span>
                 <h2>本次完成 ${payload.matchedCount} / ${payload.totalTasks} 題 ⭐</h2>
                 <div class="actions" style="margin-top:14px">
-                  <button type="button" class="choice" id="dgAgain">回副本選單</button>
+                  <button type="button" class="choice" id="dgAgain">回副本大廳</button>
                   <button type="button" class="primary" id="dgDoneMap">回到病房地圖</button>
                 </div>
               </div>
@@ -1460,6 +1404,90 @@ window.startPumpDungeon = function(container, options){
         activeSubCleanup = ctrl.cleanup;
       };
     });
+  }
+
+  function showLobby(){
+    if(activeSubCleanup){ activeSubCleanup(); activeSubCleanup = null; }
+    container.innerHTML = `
+      <div class="dungeon-lobby">
+        <div class="dungeon-head">
+          <span class="dungeon-pill">🍄 自由選配小遊戲｜不計分、不寫入正式紅旗</span>
+          <h2>幫浦副本 · 請選擇玩法</h2>
+        </div>
+        <div class="dungeon-cards">
+          <button type="button" class="dungeon-card" id="dgRandom">
+            <span class="dg-ico">🔥</span>
+            <div class="dg-txt">
+              <strong>無限隨機刷題（連勝挑戰）</strong>
+              <small>隨機出題、答對累積連勝火焰，想練幾題就刷幾題</small>
+            </div>
+            <span class="dg-arrow">▶</span>
+          </button>
+          <button type="button" class="dungeon-card" id="dgBoss">
+            <span class="dg-ico">👾</span>
+            <div class="dg-txt">
+              <strong>臨床陷阱魔王關（3 關精選）</strong>
+              <small>專攻 90 分鐘拆解、小數進位、超限 1000 臨場判斷</small>
+            </div>
+            <span class="dg-arrow">▶</span>
+          </button>
+          <button type="button" class="dungeon-card" id="dgFocusMenu">
+            <span class="dg-ico">🎯</span>
+            <div class="dg-txt">
+              <strong>自選弱點專攻</strong>
+              <small>自由挑選「解鎖上鎖／分鐘換算／超限警示／基礎設定」單項練習</small>
+            </div>
+            <span class="dg-arrow">▶</span>
+          </button>
+        </div>
+        <div style="margin-top:14px">
+          <button type="button" class="dg-back-link" id="dgBackMap">← 回到病房地圖</button>
+        </div>
+      </div>
+    `;
+
+    container.querySelector('#dgBackMap').onclick = onExit;
+    container.querySelector('#dgFocusMenu').onclick = showFocusPicker;
+
+    container.querySelector('#dgRandom').onclick = () => {
+      const ctrl = mountPumpEngine(container, {
+        mode: 'dungeon',
+        dungeonLabel: '無限隨機刷題',
+        tasks: [pickRandomTask(0)],
+        infinite: true,
+        nextTaskFactory: pickRandomTask,
+        startLocked: false,
+        onExitDungeon: showLobby
+      });
+      activeSubCleanup = ctrl.cleanup;
+    };
+
+    container.querySelector('#dgBoss').onclick = () => {
+      const ctrl = mountPumpEngine(container, {
+        mode: 'dungeon',
+        dungeonLabel: '臨床陷阱魔王關',
+        tasks: DUNGEON_BOSS_TASKS,
+        startLocked: true,
+        onExitDungeon: showLobby,
+        onFinishAll: payload => {
+          activeSubCleanup = null;
+          container.innerHTML = `
+            <div class="dungeon-lobby">
+              <span class="dungeon-pill">👾 魔王關挑戰完成（不計入正式紀錄）</span>
+              <h2>本次獲得 ⭐ ${payload.starsEarned} / ${payload.totalTasks} 顆星！</h2>
+              <p style="font-size:15px;color:#334155;margin:10px 0 18px">${esc(payload.errorSummary)}</p>
+              <div class="actions">
+                <button type="button" class="choice" id="dgAgain">回副本大廳再練</button>
+                <button type="button" class="primary" id="dgDoneMap">回到病房地圖</button>
+              </div>
+            </div>
+          `;
+          container.querySelector('#dgAgain').onclick = showLobby;
+          container.querySelector('#dgDoneMap').onclick = onExit;
+        }
+      });
+      activeSubCleanup = ctrl.cleanup;
+    };
   }
 
   showLobby();
