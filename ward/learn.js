@@ -265,7 +265,7 @@ function renderAuditDashboard(res, unit, secret){
     const hotspots = res.hotspots || [];
     const boundInfo = res.boundEmailMasked || '（尚未於私人鑰匙表綁定單位信箱）';
     const missionOpts = (window.APP_CONFIG.missions || [])
-      .filter(m => m.open)
+      .filter(m => m.open && !m.optional && m.code !== 'M03')
       .map(m => `<option value="${m.code}">${m.code} ${m.name}</option>`).join('');
 
     extra.innerHTML = `
@@ -430,12 +430,14 @@ function renderAuditDashboard(res, unit, secret){
     };
   }
 
-  // 2. 完整人員清單
+  // 2. 完整人員清單（預設摺疊收合，讓護理長優先聚焦紅旗與白話錯因，想查全部再點開）
   list.replaceChildren();
-  const h = document.createElement('h3');
-  h.textContent = '單位學員完成明細（' + rows.length + ' 筆）';
-  h.style.marginTop = '16px';
-  list.append(h);
+  const det = document.createElement('details');
+  det.style.marginTop = '14px';
+  const sum = document.createElement('summary');
+  sum.textContent = '📋 展開全部學員完成明細（共 ' + rows.length + ' 筆，含正常通過）';
+  sum.style.cssText = 'cursor:pointer;font-weight:700;color:#0f4c5c;padding:8px 0;font-size:14px';
+  det.append(sum);
   for(const r of rows){
     const [staff, state, stamp, mCode, mName, rf, errSum] = r;
     const item = document.createElement('div'); item.className = 'person';
@@ -445,8 +447,9 @@ function renderAuditDashboard(res, unit, secret){
     const time = document.createElement('small');
     time.textContent = stamp + (errSum ? ('　·　' + errSum) : '');
     item.append(s, time);
-    list.append(item);
+    det.append(item);
   }
+  list.append(det);
 }
 
 el('query').onsubmit = async e => {
