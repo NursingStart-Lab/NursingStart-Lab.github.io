@@ -29,48 +29,48 @@ const OVER_LIMIT_OPTIONS = [
   }
 ];
 
-// 正式 7 題去識別化院內電腦藥囑（對照表 B 幫浦題庫 P01–P07，每題皆有明確總量）
+// 正式 7 題去識別化院內電腦「藥囑」設定（1:1 還原院內欄位：生效時間｜現狀藥囑｜劑量｜頻次｜途徑｜用藥指示）
 const DEFAULT_PUMP_TASKS = [
   { id:'P01', missionCode:'M02', order:1, title:'基礎速率與總量設定',
-    ehrDrug:'Saline Injection 0.9% 500mL/bag', ehrDose:'500 mL', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump 250 mL/hr',
-    orderText:'Saline 0.9% 500 mL, IVD, with pump 250 mL/hr',
+    ehrStart:'2026-12-19 08:00', ehrDrug:'Saline Injection 0.9% 500mL/bag (Sodium Chloride)', ehrDose:'500', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump run 250ml/hr',
+    orderText:'Saline 0.9% 500 mL, IVD, with pump run 250ml/hr',
     targetRate:250, targetVtbi:500, targetDuration:'02:00', maxRate:999, overLimitHold:false, lockTask:false, tolerance:0.5,
     teachingPoint:'解鎖（LOCK→.963→Enter）與基礎 Rate/VTBI 設定' },
   { id:'P02', missionCode:'M02', order:2, title:'低速率設定與時間核對',
-    ehrDrug:'D5W Injection 500mL/bag', ehrDose:'500 mL', ehrFreq:'QD', ehrRoute:'IVD', ehrInstr:'with pump 40 mL/hr',
-    orderText:'D5W 500 mL, IVD, with pump 40 mL/hr',
+    ehrStart:'2026-12-19 08:15', ehrDrug:'D5W Injection 500mL/bag (Dextrose 5%)', ehrDose:'500', ehrFreq:'QD', ehrRoute:'IVD', ehrInstr:'with pump run 40ml/hr',
+    orderText:'D5W 500 mL, IVD, with pump run 40ml/hr',
     targetRate:40, targetVtbi:500, targetDuration:'12:30', maxRate:999, overLimitHold:false, lockTask:false, tolerance:0.5,
     teachingPoint:'觀察自動換算時間（12:30）與防 10 倍誤設' },
   { id:'P03', missionCode:'M02', order:3, title:'總量與時間推算速率',
-    ehrDrug:'Half Saline 0.45% 300mL/bag', ehrDose:'300 mL', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump run 2 hr',
-    orderText:'Half Saline 0.45% 300 mL, IVD, with pump run 2 hr',
+    ehrStart:'2026-12-19 08:30', ehrDrug:'Half Saline Injection 0.45% 500mL/bag (Sodium Chloride)', ehrDose:'300', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump run 2hr',
+    orderText:'Half Saline 0.45% 300 mL, IVD, with pump run 2hr',
     targetRate:150, targetVtbi:300, targetDuration:'02:00', maxRate:999, overLimitHold:false, lockTask:false, tolerance:0.5,
     teachingPoint:'輸入 VTBI 300 與 Duration 02:00，自動算出 Rate 150' },
   { id:'P04', missionCode:'M02', order:4, title:'非整點分鐘換算',
-    ehrDrug:'Lactated Ringer 500mL/bag', ehrDose:'500 mL', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump run 75 mins',
-    orderText:'Lactated Ringer 500 mL, IVD, with pump run 75 mins',
+    ehrStart:'2026-12-19 09:00', ehrDrug:'Lactated Ringer\'s Injection 500mL/bag', ehrDose:'500', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump run 75mins',
+    orderText:'Lactated Ringer 500 mL, IVD, with pump run 75mins',
     targetRate:400, targetVtbi:500, targetDuration:'01:15', maxRate:999, overLimitHold:false, lockTask:false, tolerance:0.5,
     teachingPoint:'75 分鐘應拆分為 01 小時 15 分，核對速率 400 mL/hr' },
   { id:'P05', missionCode:'M02', order:5, title:'小數速率與進位核對',
-    ehrDrug:'Smoflipid 20% 250mL/bag', ehrDose:'250 mL', ehrFreq:'QD', ehrRoute:'IVD', ehrInstr:'with pump run 1 hr 30 min',
-    orderText:'Smoflipid 20% 250 mL, IVD, with pump run 1 hr 30 min',
+    ehrStart:'2026-12-19 09:20', ehrDrug:'Smoflipid 20% 250mL/bag', ehrDose:'250', ehrFreq:'QD', ehrRoute:'IVD', ehrInstr:'with pump run 1hr 30min',
+    orderText:'Smoflipid 20% 250 mL, IVD, with pump run 1hr 30min',
     targetRate:166.7, targetVtbi:250, targetDuration:'01:30', maxRate:999, overLimitHold:false, lockTask:false, tolerance:0.5,
     teachingPoint:'辨識非整除小數速率（約 166.7 mL/hr）' },
   { id:'P06', missionCode:'M02', order:6, title:'辨識超限警示意義',
-    ehrDrug:'Saline Injection 0.9% 500mL/bag', ehrDose:'500 mL', ehrFreq:'STAT', ehrRoute:'IVD', ehrInstr:'with pump run 30 mins',
-    orderText:'Saline 0.9% 500 mL, STAT, IVD, with pump run 30 mins',
+    ehrStart:'2026-12-19 09:40', ehrDrug:'Saline Injection 0.9% 500mL/bag (Sodium Chloride)', ehrDose:'500', ehrFreq:'STAT', ehrRoute:'IVD', ehrInstr:'with pump run 30mins',
+    orderText:'Saline 0.9% 500 mL, STAT, IVD, with pump run 30mins',
     targetRate:1000, targetVtbi:500, targetDuration:'00:30', maxRate:999, overLimitHold:true, lockTask:false, tolerance:0,
     teachingPoint:'速率 1000 mL/hr 超過上限 999，辨識警示意義並停手通報' },
   { id:'P07', missionCode:'M02', order:7, title:'設定完畢請鎖上幫浦',
-    ehrDrug:'Saline Injection 0.9% 500mL/bag', ehrDose:'500 mL', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'已核對啟動（100 mL/hr），請完成幫浦鍵盤上鎖',
+    ehrStart:'2026-12-19 10:00', ehrDrug:'Saline Injection 0.9% 500mL/bag (Sodium Chloride)', ehrDose:'500', ehrFreq:'ST', ehrRoute:'IVD', ehrInstr:'with pump run 100ml/hr（已核對啟動，請完成上鎖）',
     orderText:'Saline 0.9% 500 mL，已核對並以 100 mL/hr 滴注中，請鎖上幫浦鍵盤',
     targetRate:100, targetVtbi:500, targetDuration:'05:00', maxRate:999, overLimitHold:false, lockTask:true, tolerance:0.5,
     teachingPoint:'滴注開始後應按 LOCK KEYPAD → .963 → Enter 完成上鎖防誤觸' }
 ];
 
 const EHR_BG_ROWS = [
-  { drug:'Esomeprazole 40mg/tab (Nexium)', dose:'1', freq:'QD', route:'PO', instr:'AC' },
-  { drug:'Acetaminophen 500mg/tab', dose:'1', freq:'PRN Q6H', route:'PO', instr:'for pain / fever' }
+  { start:'2026-12-18 10:19', drug:'(大) Bisoprolol 5mg/tab (Biso F.C.)', dose:'1', freq:'QD', route:'PO', instr:'' },
+  { start:'2026-12-18 14:54', drug:'Lansoprazole 30mg/tab (Takepron OD)', dose:'1', freq:'QDAC', route:'PO', instr:'' }
 ];
 
 /* ============================================================================
@@ -195,6 +195,11 @@ function fmtMinZh(totalMin){
   if(h > 0 && rm > 0) return h + ' 小時 ' + rm + ' 分鐘';
   if(h > 0) return h + ' 小時';
   return rm + ' 分鐘';
+}
+function fmtSecZh(sec){
+  const s = Math.max(0, Math.round(Number(sec || 0)));
+  const m = Math.floor(s / 60), rs = s % 60;
+  return m > 0 ? (m + ' 分 ' + rs + ' 秒') : (rs + ' 秒');
 }
 function esc(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -902,33 +907,47 @@ function mountPumpEngine(container, opts){
     }
 
     const matchedCount = results.filter(r => r.finalMatched).length;
+    const totalActiveSec = results.reduce((acc, r) => acc + (r.activeSec || 0), 0);
+    const totalTimeLabel = fmtSecZh(totalActiveSec);
     return {
       tasks: results, matchedCount, totalTasks: results.length, starsEarned,
+      totalActiveSec, totalTimeLabel,
       streak, bestStreak, completedDungeonCount,
       redFlagLevel,
       errorSummary,
-      summaryLine: matchedCount + ' / ' + results.length + ' 題完成（獲 ⭐ ' + starsEarned + ' 顆）'
+      summaryLine: matchedCount + ' / ' + results.length + ' 題完成（⭐ ' + starsEarned + ' 顆｜總耗時 ' + totalTimeLabel + '）'
     };
   }
 
   function renderEhrOrderScreen(t){
+    const startStr = t.ehrStart || '2026-12-19 08:00';
     return `
       <div class="ehr-win ${t.lockTask ? 'ehr-lock-task' : ''}">
         <div class="ehr-tabs">
+          <span class="etab">病人清單</span>
+          <span class="etab">TPR資訊</span>
+          <span class="etab">交辦事項</span>
           <span class="etab">醫囑</span>
           <span class="etab active">藥囑</span>
-          <span class="ehr-pt">教學個案（SIM-001）</span>
+          <span class="etab">報告</span>
+        </div>
+        <div class="ehr-pt-bar">
+          <span>病患姓名：<strong>教學個案</strong></span>
+          <span>床位：<strong>SIM-01</strong></span>
+          <span>病歷號：<strong>00000000</strong></span>
+          <span>主治醫師：<strong>教學示範</strong></span>
         </div>
         <div class="ehr-tbl-wrap">
           <table class="ehr-tbl">
             <thead>
-              <tr><th>藥品名稱</th><th>劑量</th><th>頻次</th><th>途徑</th><th>醫囑備註</th></tr>
+              <tr><th>生效時間</th><th>現狀藥囑</th><th>劑量</th><th>頻次</th><th>途徑</th><th>用藥指示</th></tr>
             </thead>
             <tbody>
               <tr class="ehr-bg-row">
-                <td>${esc(EHR_BG_ROWS[0].drug)}</td><td>${EHR_BG_ROWS[0].dose}</td><td>${EHR_BG_ROWS[0].freq}</td><td>${EHR_BG_ROWS[0].route}</td><td>${EHR_BG_ROWS[0].instr}</td>
+                <td>${EHR_BG_ROWS[0].start}</td><td>${esc(EHR_BG_ROWS[0].drug)}</td><td>${EHR_BG_ROWS[0].dose}</td><td>${EHR_BG_ROWS[0].freq}</td><td>${EHR_BG_ROWS[0].route}</td><td>${EHR_BG_ROWS[0].instr}</td>
               </tr>
               <tr class="ehr-sel">
+                <td>${esc(startStr)}</td>
                 <td><strong>${esc(t.ehrDrug)}</strong></td>
                 <td><strong>${esc(t.ehrDose)}</strong></td>
                 <td><strong>${esc(t.ehrFreq)}</strong></td>
@@ -936,17 +955,17 @@ function mountPumpEngine(container, opts){
                 <td><strong>${esc(t.ehrInstr)}</strong></td>
               </tr>
               <tr class="ehr-alt ehr-bg-row">
-                <td>${esc(EHR_BG_ROWS[1].drug)}</td><td>${EHR_BG_ROWS[1].dose}</td><td>${EHR_BG_ROWS[1].freq}</td><td>${EHR_BG_ROWS[1].route}</td><td>${EHR_BG_ROWS[1].instr}</td>
+                <td>${EHR_BG_ROWS[1].start}</td><td>${esc(EHR_BG_ROWS[1].drug)}</td><td>${EHR_BG_ROWS[1].dose}</td><td>${EHR_BG_ROWS[1].freq}</td><td>${EHR_BG_ROWS[1].route}</td><td>${EHR_BG_ROWS[1].instr}</td>
               </tr>
             </tbody>
           </table>
         </div>
         <div class="ehr-mobile-strip">
           <div class="ems-top">
-            <span class="ems-drug">${esc(t.ehrDrug)}</span>
-            <span class="ems-dose">${esc(t.ehrDose)} · ${esc(t.ehrFreq)}</span>
+            <span class="ems-drug">藥囑｜${esc(t.ehrDrug)}</span>
+            <span class="ems-dose">劑量 ${esc(t.ehrDose)} · ${esc(t.ehrFreq)} · ${esc(t.ehrRoute)}</span>
           </div>
-          <div class="ems-instr">${esc(t.ehrInstr)}</div>
+          <div class="ems-instr">用藥指示：${esc(t.ehrInstr)}</div>
         </div>
       </div>
     `;

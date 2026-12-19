@@ -131,6 +131,8 @@ body>.sound{position:fixed;top:max(6px,env(safe-area-inset-top));right:10px;z-in
 .etab{padding:4px 10px;font-size:12px;font-weight:700;color:#334155;background:#dfe5ee;border:1px solid #9aa9bd;border-bottom:0;border-radius:6px 6px 0 0}
 .etab.active{background:#ffffff;color:#0f172a;position:relative;top:1px}
 .ehr-pt{margin-left:auto;font-size:11.5px;color:#1e3a5f;font-weight:700;padding:3px 4px}
+.ehr-pt-bar{display:flex;flex-wrap:wrap;gap:12px;padding:4px 10px;background:#eef3f8;border-bottom:1px solid #b8c7d9;font-size:11.5px;color:#1e3a5f}
+.ehr-pt-bar strong{color:#1d4ed8;font-weight:700}
 .ehr-tbl-wrap{overflow-x:auto;background:#fff}
 .ehr-tbl{width:100%;border-collapse:collapse;font-size:13px;text-align:left;color:#111827}
 .ehr-tbl th{background:linear-gradient(180deg,#a6bdd6,#8ea9c7);color:#0f172a;font-weight:700;padding:6px 7px;border:1px solid #7f97b3;white-space:nowrap;font-size:12px}
@@ -306,7 +308,7 @@ button.dungeon-card:hover{border-color:#0d9488;background:#f0fdfa;transform:tran
   .pump-grid{grid-template-columns:1fr;gap:6px}
   .pump-order-col{position:sticky;top:-10px;z-index:8;background:#fffbf4;padding-top:2px}
   .ehr-win{margin-bottom:4px;border-width:1.5px;border-radius:8px}
-  .ehr-tabs,.ehr-tbl-wrap{display:none}
+  .ehr-tabs,.ehr-pt-bar,.ehr-tbl-wrap{display:none}
   .ehr-mobile-strip{display:block;background:#73a942;color:#081704;padding:6px 10px;text-align:left}
   .ems-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12.5px;font-weight:800;line-height:1.2}
   .ems-dose{background:#fff8;padding:1px 6px;border-radius:6px;white-space:nowrap;font-size:11.5px}
@@ -441,8 +443,8 @@ button.dungeon-card:hover{border-color:#0d9488;background:#f0fdfa;transform:tran
   <div id="list"></div>
 </dialog>
 
-<script src="pump.js?v=7"></script>
-<script src="record.js?v=20"></script>
+<script src="pump.js?v=8"></script>
+<script src="record.js?v=21"></script>
 <script src="learn.js?v=8"></script>
 <script>
 const $ = x => document.getElementById(x), map = $('map'), panel = $('panel');
@@ -660,7 +662,7 @@ $('replay').onclick = travel;
 let original = '', draft = '';
 function observation(body, heading){
   const m1Qs = (window.APP_CONFIG.questions && window.APP_CONFIG.questions.M01) || [];
-  const q1Prompt = m1Qs[0]?.prompt || '看完這段影片，你觀察到什麼？';
+  const q1Prompt = m1Qs[0]?.prompt || '看完這段影片，你認為關鍵的問題是什麼？';
   body.innerHTML = heading + '<h2>' + q1Prompt + '</h2><textarea id="response" aria-label="我的觀察與判斷" rows="5" maxlength="1200" placeholder="寫下你的觀察……"></textarea><div id="info" aria-live="polite"></div><div class="actions"><button id="prev">重看影片</button><button id="submitText" class="primary">確認作答，下一題</button></div>';
   let entryEl = $('response'); entryEl.value = original || draft; entryEl.readOnly = !!original;
   $('info').textContent = original ? '已保留第一次回答' : '';
@@ -1091,7 +1093,7 @@ function case02Lesson(){
 
   q.onclick = () => {
     if(q.disabled) return;
-    const q1Prompt = m2Qs[0]?.prompt || '看完這段影片，你觀察到哪些病安問題？';
+    const q1Prompt = m2Qs[0]?.prompt || '看完這段影片，你認為關鍵的問題是什麼？';
     $('body').innerHTML = `
       <small>MISSION 02 · ${escapeHtmlUI(m2.name)} · 第 1 題</small>
       <h2>${escapeHtmlUI(q1Prompt)}</h2>

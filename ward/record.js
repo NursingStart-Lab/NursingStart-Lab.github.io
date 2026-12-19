@@ -561,7 +561,8 @@ async function drawReport(filterCode){
             return 'Rate ' + fmtNumVal(s.rate) + ' / VTBI ' + fmtNumVal(s.vtbi) + ' / ' + (s.duration || '--:--');
           };
           text('初次提交：' + fmtSub(tk.firstSubmission) + '　｜　最終提交：' + fmtSub(tk.finalSubmission), 94, y + 98, 20, ink, false, 1000);
-          text('嘗試次數：' + tk.attemptsCount + ' 次　｜　有效操作時間：' + tk.activeSec + ' 秒', 94, y + 128, 19, slate, false, 1000);
+          const fmtSec = sec => { const s = Math.max(0, Math.round(Number(sec || 0))); const m = Math.floor(s / 60), rs = s % 60; return m > 0 ? (m + ' 分 ' + rs + ' 秒') : (rs + ' 秒'); };
+          text('嘗試次數：' + tk.attemptsCount + ' 次　｜　本題耗時：' + fmtSec(tk.activeSec) + (tk.order === 1 ? '（含介面初次適應）' : ''), 94, y + 128, 19, slate, false, 1000);
           if(hasDiag){
             text('🔍 白話錯因：' + tk.diagnosisSummary, 94, y + 156, 20, isBad ? red : amber, true, 1000);
           } else {
